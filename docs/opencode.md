@@ -99,15 +99,17 @@ the unlimited Go-lane free models along with the fragile tier.
 
 The picker stays minimal on purpose. Kept on `opencode-go`:
 `deepseek-v4.1-flash` (workhorse), `deepseek-v4-pro` (hard slices),
-`glm-5.3`, `glm-5.3-flash`, and the three unlimited free models. Hidden via
+`glm-5.3`, `glm-5.3-flash`, and the three unlimited free models (`beam-free`,
+`longcat-2.5-free`, `iceman-contributor-free`). Hidden via
 `providers.<provider>.models.<id>.disabled = true` in the Nix config:
 
 - `opencode-go`: the 17 remaining subscription models (kimi, grok, qwen,
-  gemini, gpt-luna, claude-haiku, step, hy, minimax, mimo, muse, longcat
-  paid).
-- `opencode` (the credit lane): all 38 models — the fragile `-free` tier plus
-  pay-per-token credit duplicates of the Go models. A mispick there bills real
-  credit, not allowance; the lane is redundant with the subscription.
+  gemini, gpt-luna, claude-haiku, step, hy, minimax, mimo, muse).
+- `opencode` (the credit lane): the entire lane (40 IDs) — the fragile `-free`
+  tier, including the `deepseek-v4.1-flash-free` and `glm-5.3-flash-free`
+  variants that previously died mid-task, plus pay-per-token credit duplicates
+  of the Go models. A mispick there bills real credit, not allowance; the lane
+  is redundant with the subscription.
 
 Two lanes the config cannot prune:
 
@@ -132,4 +134,6 @@ list.
 - After `nix upgrade`: spawn any builder task and confirm the orchestrator sends
   it to reviewer, and that reviewer can run `git -C <path> diff` and `git show`
   without permission denials.
-- After `nix upgrade`: `/models` shows seven `opencode-go` entries; searching "free" returns the three unlimited ones (plus whatever `console-openrouter` still lists).
+- After `nix upgrade`: `/models` shows seven `opencode-go` entries; searching
+  "free" returns the three unlimited ones, plus whatever `console-openrouter`
+  still lists and `openrouter` until its API key is removed.
