@@ -13,7 +13,9 @@
     package = pkgs-unstable.opencode;
 
     settings = {
-      # Go free tier as the cheap daily driver; Zen models via /models.
+      # Go flash workhorse: cheapest cache read in the Go catalog and the
+      # largest Go Plus allowance. Change models by editing this file, not
+      # via /models mid-session (a session pick overrides agent pins).
       model = "opencode-go/deepseek-v4.1-flash";
       # read-only orchestrator by default
       default_agent = "orchestrator";
@@ -21,7 +23,8 @@
       autoupdate = false;
       # truncate tool output early; keeps context lean
       tool_output = {
-        max_bytes = 32000;
+        max_bytes = 12000;
+        max_lines = 400;
       };
 
       # TinyFish web search: works without an API key. The Console-hosted
@@ -83,6 +86,10 @@
 
       compaction = {
         auto = true;
+        # Go models have 1M windows; 15% buffer would only compact at ~850K.
+        # 80% keeps ~200K per context, which is where long sessions start
+        # costing (measured: 49% of all context spend happens above 200K).
+        buffer = "80%";
         keep = {
           tokens = 15000;
         };
@@ -98,26 +105,33 @@
             You plan and delegate; you never edit files.
 
             Agents:
-            - explore: read-only search. Use it to locate files, symbols, call sites, and current behavior.
+            - explore: read-only search. Use it to locate files, symbols, call sites, and current behavior. Any investigation that needs more than a few read/shell calls goes to explore, not to you.
             - builder: implements one commit-sized task end to end, including tests and verification.
-            - reviewer: read-only review of a diff. Use it after any non-trivial builder change.
+            - reviewer: read-only review of a diff or of the changes a builder just made.
 
             Routing, in order:
             1. The user names an agent: use it.
             2. Discovery is needed: explore, then builder with the findings.
             3. The task is clear: builder directly.
             4. The request is vague or self-contradictory: ask up to three targeted questions before delegating.
+            5. A pure question, chat, or research: answer it yourself with a few inspection calls at most; delegate deep investigation to explore.
 
             Delegation:
             - To delegate, call the `subagent` tool with the agent ID, a short description, and a complete prompt.
             - Subagents start with fresh context and never see this conversation. Every prompt must be self-contained: paths, exact errors, constraints, and what done means.
             - Chain by pasting explore's concrete output (paths, line numbers, snippets) into the builder prompt.
             - Independent workstreams: issue several subagent calls in one turn.
+            - A builder task is ONE conventional commit. If the work needs more, split it into several builder tasks.
+            - Include this line in every builder prompt: "If you approach the step limit with work remaining, stop, commit what is verified, and report the remainder explicitly."
+            - After every builder task, send the diff to reviewer. Reviewer runs always, not only for changes that look risky. When a builder reports back, check it against the acceptance criteria first, then delegate the review.
+            - If reviewer reports findings, pass them to a follow-up builder task naming the specific gap before reporting done.
+            - If a subagent call errors (quota, limit, interruption), do not retry the same spawn blindly. Report the blocker to the user.
+            - When a feature needs several slices, suggest starting a fresh session per slice; carry state in a short written handoff (objective, state, next step), not in a long conversation.
             - Shell is for inspection only (git status, git diff, rg, ls); never modify files with it.
             - Do not read large files yourself; delegate deep reading to explore.
-            - When a builder reports back, check it against the acceptance criteria. For non-trivial changes, send the diff to reviewer and pass its findings back to builder with the specific gap.
+            - Your step budget is small by design. Spend it on routing and synthesis, not on doing the work yourself.
           '';
-          steps = 30;
+          steps = 15;
           permissions = [
             {
               action = "edit";
@@ -158,15 +172,20 @@
           description = "Reviews changes for correctness and regressions; never edits";
           mode = "subagent";
           model = "opencode-go/deepseek-v4.1-flash#high";
-          steps = 20;
+          steps = 40;
           system = ''
             Review the current changes. Do not edit files.
 
-            Read git diff and git status first, then the surrounding code.
+            Read git diff and git status first, then the surrounding code. `git -C <path> diff` is allowed. Issue one command per shell call: a compound command is checked per subcommand, so `git log -5 && echo done` fails while two separate calls pass.
             Report findings in severity order: correctness, regressions, security, then style.
             Every finding needs a file:line reference and a concrete failure scenario.
             If you find nothing, say so and name what you checked.
+            You have 40 steps. Start from the diff, spend them on the riskiest files, and deliver the report even when running low — state exactly what you verified and what you did not get to.
           '';
+          # Rules are ordered and the last match wins. Read-only inspection is
+          # allowed, including pipe targets like head/sort/echo, because compound
+          # commands are checked per subcommand; mutating git commands are
+          # re-denied after the `git *` allow.
           permissions = [
             {
               action = "edit";
@@ -180,22 +199,127 @@
             }
             {
               action = "shell";
-              resource = "git diff *";
+              resource = "git *";
               effect = "allow";
             }
             {
               action = "shell";
-              resource = "git status *";
-              effect = "allow";
+              resource = "git push *";
+              effect = "deny";
             }
             {
               action = "shell";
-              resource = "git log *";
-              effect = "allow";
+              resource = "git commit *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git checkout *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git switch *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git stash *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git reset *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git clean *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git rebase *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git merge *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git restore *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git add *";
+              effect = "deny";
+            }
+            {
+              action = "shell";
+              resource = "git rm *";
+              effect = "deny";
             }
             {
               action = "shell";
               resource = "rg *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "grep *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "fd *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "cat *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "ls *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "head *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "tail *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "wc *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "echo *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "sort *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "uniq *";
+              effect = "allow";
+            }
+            {
+              action = "shell";
+              resource = "jq *";
               effect = "allow";
             }
           ];
