@@ -87,12 +87,42 @@ Two different free lanes — treat them very differently:
   32K output cap. On this machine they died mid-task ("Free usage limit
   reached", "Insufficient account funds" on a compaction request) and cost
   follow-up sessions. Never use them for builder/reviewer work or long sessions.
+  They are now hidden entirely (see Model picker).
 
 Policy: agents stay pinned to `opencode-go/deepseek-v4.1-flash` (with `#high`
 variants where configured); free models are a deliberate session-start pick
 for light work — never a pin, never a mid-session hop. Note:
 `OPENCODE_DISABLE_FREE_MODELS=1` was considered and rejected because it hides
 the unlimited Go-lane free models along with the fragile tier.
+
+## Model picker
+
+The picker stays minimal on purpose. Kept on `opencode-go`:
+`deepseek-v4.1-flash` (workhorse), `deepseek-v4-pro` (hard slices),
+`glm-5.3`, `glm-5.3-flash`, and the three unlimited free models. Hidden via
+`providers.<provider>.models.<id>.disabled = true` in the Nix config:
+
+- `opencode-go`: the 17 remaining subscription models (kimi, grok, qwen,
+  gemini, gpt-luna, claude-haiku, step, hy, minimax, mimo, muse, longcat
+  paid).
+- `opencode` (the credit lane): all 38 models — the fragile `-free` tier plus
+  pay-per-token credit duplicates of the Go models. A mispick there bills real
+  credit, not allowance; the lane is redundant with the subscription.
+
+Two lanes the config cannot prune:
+
+- `openrouter` (126 models, rotates): remove the API key instead —
+  `opencode auth logout openrouter` from a terminal — and `opencode auth login`
+  again when an experiment needs it.
+- `console-openrouter` (the Bitmosfera Console workspace gateway): arrives
+  with the Console sign-in, which also carries the Go subscription — logging
+  out of it would kill Go, so do not. Its `:free` entries can still surface in
+  a "free" search; if that becomes annoying, review the workspace integrations
+  in the Console.
+
+Catalogs rotate: new models reappear as providers add them; hidden entries go
+stale harmlessly. Re-enable any model by removing its ID from the disable
+list.
 
 ## Verify
 
@@ -102,3 +132,4 @@ the unlimited Go-lane free models along with the fragile tier.
 - After `nix upgrade`: spawn any builder task and confirm the orchestrator sends
   it to reviewer, and that reviewer can run `git -C <path> diff` and `git show`
   without permission denials.
+- After `nix upgrade`: `/models` shows seven `opencode-go` entries; searching "free" returns the three unlimited ones (plus whatever `console-openrouter` still lists).
