@@ -65,6 +65,14 @@
               "minimax-m3"
               "mimo-v2.5"
               "mimo-v2.5-pro"
+              "glm-5.2"
+              "gpt-5.6-luna"
+              "hy3"
+              "hy4-preview"
+              "kimi-k3"
+              "longcat-2.0"
+              "mimo-v2.6-flash"
+              "muse-spark-1.2-contributor"
             ]
         );
 
@@ -119,6 +127,19 @@
               "gpt-5.3-codex"
               "gpt-5.3-codex-spark"
               "big-pickle"
+              "claude-fable-5-1"
+              "claude-haiku-4-5"
+              "claude-sonnet-5"
+              "gemini-4-argon"
+              "gemini-4-carbon"
+              "gpt-6-sol"
+              "kimi-k2.6"
+              "minimax-m3"
+              "muse-spark-1.3"
+              "muse-wonder-1.0"
+              "nemotron-3.5-lightning-free"
+              "qwen3.6-plus"
+              "qwen3.8-max"
             ]
         );
       };

@@ -103,10 +103,11 @@ The picker stays minimal on purpose. Kept on `opencode-go`:
 `longcat-2.5-free`, `iceman-contributor-free`). Hidden via
 `providers.<provider>.models.<id>.disabled = true` in the Nix config:
 
-- `opencode-go`: the 17 remaining subscription models (kimi, grok, qwen,
-  gemini, gpt-luna, claude-haiku, step, hy, minimax, mimo, muse).
-- `opencode` (the credit lane): the entire lane (40 IDs) — the fragile `-free`
-  tier, including the `deepseek-v4.1-flash-free` and `glm-5.3-flash-free`
+- `opencode-go`: every other catalog entry, newest and older versions alike —
+  the kimi, grok, qwen, gemini, gpt-luna, claude-haiku, step, hy, minimax, mimo,
+  and muse families.
+- `opencode` (the credit lane): the entire lane, all versions — the fragile
+  `-free` tier, including the `deepseek-v4.1-flash-free` and `glm-5.3-flash-free`
   variants that previously died mid-task, plus pay-per-token credit duplicates
   of the Go models. A mispick there bills real credit, not allowance; the lane
   is redundant with the subscription.
@@ -122,9 +123,10 @@ Two lanes the config cannot prune:
   a "free" search; if that becomes annoying, review the workspace integrations
   in the Console.
 
-Catalogs rotate: new models reappear as providers add them; hidden entries go
-stale harmlessly. Re-enable any model by removing its ID from the disable
-list.
+Catalogs rotate: new models reappear as providers add them, and hiding a
+family's newest model can unshadow an older sibling — both rounds disable older
+versions too, so only genuinely new arrivals reappear. Hidden entries go stale
+harmlessly. Re-enable any model by removing its ID from the disable list.
 
 ## Verify
 
