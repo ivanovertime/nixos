@@ -37,7 +37,7 @@ server, and secret handling.
 
 ## Orchestration loop
 
-- The primary agent is the orchestrator (15 steps): routes, never edits.
+- The primary agent is the orchestrator (25 steps): routes, never edits.
   Discovery goes to `explore`; implementation to `builder`; every builder task
   is followed by `reviewer` — always, not only for risky changes. Reviewer
   findings go back to a follow-up builder task before work is reported done.
@@ -56,7 +56,26 @@ server, and secret handling.
   200K. Measured on this machine: ~49% of all context tokens were spent while
   context exceeded 200K.
 - `keep.tokens = 15000` recent tokens stay verbatim beside the summary.
-- `tool_output` capped at 12 KB / 400 lines per result.
+- `tool_output` capped at 32 KB / 1000 lines per result.
+
+## Diagnostics
+
+LSP is not available to OpenCode here: V2 "accepts and preserves `lsp`
+configuration, but it does not run language servers, expose LSP tools, or
+produce LSP diagnostics". The config keeps `lsp = false` as a marker — flipping
+it changes nothing. Compiler feedback therefore comes from project commands,
+which the builder runs before reporting:
+
+- Nix: `nix flake check`
+- Svelte/TypeScript: `npm run check` (svelte-check) or `npm run build`
+- estrato (Elixir): from `backend/`,
+  `nix-shell ../shell.nix --run "mix precommit"` — the host has no `elixir` on
+  PATH and the project does not use Docker. `elixir-ls` is wired into Helix and
+  VSCodium for manual inspection, but OpenCode cannot reach it.
+
+`next-ls` is irrelevant here: the frontends are Svelte/TypeScript, and nixpkgs
+removed the package upstream. Verification is the builder's job; the reviewer's
+permissions allow no build commands.
 
 ## Model economics (Go Plus)
 

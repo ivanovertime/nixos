@@ -19,12 +19,18 @@
       model = "opencode-go/deepseek-v4.1-flash";
       # read-only orchestrator by default
       default_agent = "orchestrator";
+      # Inert on V2: it preserves `lsp` config but runs no language servers and
+      # produces no diagnostics (migrate-v1 guide). Kept false as a marker;
+      # compiler feedback comes from project commands — see docs/opencode.md
+      # "Diagnostics".
       lsp = false;
       autoupdate = false;
-      # truncate tool output early; keeps context lean
+      # Tool output cap. 32 KB / 1000 lines keeps audit reports and precommit
+      # logs intact while staying under the 51 KB / 2000-line default, which
+      # let a single `cat` dominate the window.
       tool_output = {
-        max_bytes = 12000;
-        max_lines = 400;
+        max_bytes = 32000;
+        max_lines = 1000;
       };
 
       # TinyFish web search: works without an API key. The Console-hosted
@@ -241,7 +247,7 @@
             - Do not read large files yourself; delegate deep reading to explore.
             - Your step budget is small by design. Spend it on routing and synthesis, not on doing the work yourself.
           '';
-          steps = 15;
+          steps = 25;
           permissions = [
             {
               action = "edit";
