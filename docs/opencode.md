@@ -51,25 +51,40 @@ Stock OpenCode agents — no custom routing, no permission matrix, no step caps:
 to `build` once the slices are agreed. A task is worked as slices: plan it,
 build one slice, read `git diff`, commit (`type(scope): …`), repeat.
 
-Agents inherit the session model; only compaction is pinned to the workhorse in
-the config.
+Agents inherit the session model; compaction runs on that same session model —
+no agent or compaction model is pinned in the config. Compaction therefore
+inherits that model's cost and limits, free-lane limits included, so a
+free-model session can die at compaction, which the removed pin used to prevent.
 
 ## Context budget
 
-- `compaction.buffer = "80%"`: Go models have 1M-token windows; the default 15%
-  would only compact at ~850K, which sessions never reach. 80% compacts around
-  200K. Measured on this machine: ~49% of all context tokens were spent while
-  context exceeded 200K.
-- `keep.tokens = 15000` recent tokens stay verbatim beside the summary.
-- `tool_output` capped at 32 KB / 1000 lines per result.
+Context handling is at the documented defaults, which means the keys are
+deliberately **unset** in the config:
+
+- `compaction`: `auto = true`, `keep.tokens = 15000`, `buffer = "15%"`. The
+  buffer is the share of the context window kept free, so the default only
+  compacts near the end of a 1M-token window, which is exactly the point — long
+  windows stay usable without premature summaries.
+- `tool_output`: 51 200 bytes / 2000 lines per result.
+
+If context cost needs capping again, one change in
+`home/programs/opencode/default.nix` does it: raise the `compaction.buffer`
+percentage, since larger values compact earlier. The ~80% buffer this replaced
+compacted at ~200K of a 1M window and was chosen because about 49% of context
+spend was measured above 200K tokens; it makes a reasonable starting point.
+Adding a `tool_output` block with `max_bytes` / `max_lines` below the default is
+an independent, optional second lever.
 
 ## Diagnostics
 
 LSP is not available to OpenCode here: V2 "accepts and preserves `lsp`
 configuration, but it does not run language servers, expose LSP tools, or
-produce LSP diagnostics". The config keeps `lsp = false` as a marker — flipping
-it changes nothing. Compiler feedback therefore comes from project commands,
-which you or the agent runs before reporting:
+produce LSP diagnostics". The config does not set `lsp` at all — V2 runs no
+language servers either way, so there is nothing to flip; if a future V2 does
+run them, an unset `lsp` would mean enabled, whereas the removed explicit
+`false` meant off. Compiler feedback
+therefore comes from project commands, which you or the agent runs before
+reporting:
 
 - Nix: `nix flake check`
 - Svelte/TypeScript: `npm run check` (svelte-check) or `npm run build`
@@ -85,7 +100,8 @@ removed the package upstream.
 
 - Workhorse: `opencode-go/deepseek-v4.1-flash` — cheapest cached read in the
   Go catalog ($0.003/M off-peak) and the largest Go Plus allowance
-  ($200/mo). The session model and compaction default to it.
+  ($200/mo). It is the session model, and compaction runs on the session
+  model, so summaries stay on it without a pin.
 - `deepseek-v4-pro` is reserved for genuinely hard slices; its allowance is
   $60/mo and cache read is ~7x flash. One 380-turn pro session measured ~$5.
 - Avoid long agentic sessions on glm-5.3 (non-flash), Grok 4.7, Kimi, or Qwen3.8
@@ -113,11 +129,11 @@ Two different free lanes — treat them very differently:
   They are now hidden entirely (see Model picker).
 
 Policy: the session model stays `opencode-go/deepseek-v4.1-flash`. Agents
-inherit it; only the hidden compaction agent is pinned to it in the config;
-free models are a deliberate session-start pick for light work — never a pin,
-never a mid-session hop. Note: `OPENCODE_DISABLE_FREE_MODELS=1` was considered
-and rejected because it hides the unlimited Go-lane free models along with the
-fragile tier.
+inherit it, and compaction writes its summaries with it because no compaction
+model is pinned; free models are a deliberate session-start pick for light
+work — never a pin, never a mid-session hop. Note:
+`OPENCODE_DISABLE_FREE_MODELS=1` was considered and rejected because it hides
+the unlimited Go-lane free models along with the fragile tier.
 
 ## Model picker
 
@@ -159,6 +175,10 @@ harmlessly. Re-enable any model by removing its ID from the disable list.
 - `opencode api get /api/config` → effective merged config
 - After `nix upgrade`: a new session starts on `build`, `shift+tab` cycles to
   `plan`, and the agent list contains no custom agents.
+- After `nix upgrade`, the rendered config shows the tuning keys are gone:
+  `node -e 'console.log(Object.keys(require(process.env.HOME+"/.config/opencode/opencode.json")))'`
+  → no `tool_output`, `compaction`, `lsp`, or `agents` keys, and `autoupdate`
+  is `false`.
 - After `nix upgrade`: `/models` shows seven `opencode-go` entries; searching
   "free" returns the three unlimited ones, plus whatever `console-openrouter`
   still lists and `openrouter` until its API key is removed.

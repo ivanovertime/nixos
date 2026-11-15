@@ -17,19 +17,9 @@
       # largest Go Plus allowance. Change models by editing this file, not
       # via /models mid-session (a session pick overrides agent pins).
       model = "opencode-go/deepseek-v4.1-flash";
-      # Inert on V2: it preserves `lsp` config but runs no language servers and
-      # produces no diagnostics (migrate-v1 guide). Kept false as a marker;
-      # compiler feedback comes from project commands — see docs/opencode.md
-      # "Diagnostics".
-      lsp = false;
+      # Deliberate deviation from the default (auto-update): home-manager owns
+      # the package, so a self-update cannot write to the /nix/store binary.
       autoupdate = false;
-      # Tool output cap. 32 KB / 1000 lines keeps audit reports and precommit
-      # logs intact while staying under the 51 KB / 2000-line default, which
-      # let a single `cat` dominate the window.
-      tool_output = {
-        max_bytes = 32000;
-        max_lines = 1000;
-      };
 
       # TinyFish web search: works without an API key. The Console-hosted
       # "OpenCode Web Search" workspace default only applies while
@@ -197,22 +187,6 @@
           };
         };
       };
-
-      compaction = {
-        auto = true;
-        # Go models have 1M windows; 15% buffer would only compact at ~850K.
-        # 80% keeps ~200K per context, which is where long sessions start
-        # costing (measured: 49% of all context spend happens above 200K).
-        buffer = "80%";
-        keep = {
-          tokens = 15000;
-        };
-      };
-
-      # Hidden maintenance agent. Pinned explicitly so switching the session
-      # model (a free model, a pro experiment) cannot also move compaction onto
-      # an expensive one.
-      agents.compaction.model = "opencode-go/deepseek-v4.1-flash";
     };
 
     themes.kurotake = ./themes/kurotake.json;
