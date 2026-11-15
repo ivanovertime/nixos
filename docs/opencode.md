@@ -1,8 +1,8 @@
 # OpenCode integrations on Spica
 
 Reference for the OpenCode agent setup managed by home-manager
-(`home/programs/opencode/default.nix`). Covers web search, the GitHub MCP
-server, and secret handling.
+(`home/programs/opencode/default.nix`). Covers the agent workflow, web search,
+the GitHub MCP server, model economics, and secret handling.
 
 ## Web search
 
@@ -35,19 +35,24 @@ server, and secret handling.
 - Pending: sops-nix (age-encrypted, decrypted to `/run/secrets` at
   activation) for machine-level secrets. Not yet added.
 
-## Orchestration loop
+## Workflow
 
-- The primary agent is the orchestrator (25 steps): routes, never edits.
-  Discovery goes to `explore`; implementation to `builder`; every builder task
-  is followed by `reviewer` — always, not only for risky changes. Reviewer
-  findings go back to a follow-up builder task before work is reported done.
-- A builder task is one conventional commit (40 steps). Near the step limit
-  with work remaining, the builder stops, commits what is verified, and reports
-  the remainder; the orchestrator spawns the follow-up.
-- Subagent spawns that error (quota, limit, interruption) are reported to the
-  user, not retried blindly.
-- Start a fresh session per feature slice; carry state in a short written
-  handoff (objective / state / next step) instead of a long conversation.
+Stock OpenCode agents — no custom routing, no permission matrix, no step caps:
+
+- **build** (default): the coding agent. Reads, edits, runs the verification
+  commands from `AGENTS.md`, and commits finished work by default (`AGENTS.md`
+  wins if the two ever disagree).
+- **plan**: plans without editing project files. It may write OpenCode plan
+  files when asked; shell commands stay permission-controlled.
+- **general** / **explore** (subagents): research and search. The primary agent
+  launches them itself when useful; they run in the background and report back.
+
+`shift+tab` cycles primary agents, so a session can start in `plan` and switch
+to `build` once the slices are agreed. A task is worked as slices: plan it,
+build one slice, read `git diff`, commit (`type(scope): …`), repeat.
+
+Agents inherit the session model; only compaction is pinned to the workhorse in
+the config.
 
 ## Context budget
 
@@ -64,7 +69,7 @@ LSP is not available to OpenCode here: V2 "accepts and preserves `lsp`
 configuration, but it does not run language servers, expose LSP tools, or
 produce LSP diagnostics". The config keeps `lsp = false` as a marker — flipping
 it changes nothing. Compiler feedback therefore comes from project commands,
-which the builder runs before reporting:
+which you or the agent runs before reporting:
 
 - Nix: `nix flake check`
 - Svelte/TypeScript: `npm run check` (svelte-check) or `npm run build`
@@ -74,14 +79,13 @@ which the builder runs before reporting:
   VSCodium for manual inspection, but OpenCode cannot reach it.
 
 `next-ls` is irrelevant here: the frontends are Svelte/TypeScript, and nixpkgs
-removed the package upstream. Verification is the builder's job; the reviewer's
-permissions allow no build commands.
+removed the package upstream.
 
 ## Model economics (Go Plus)
 
 - Workhorse: `opencode-go/deepseek-v4.1-flash` — cheapest cached read in the
   Go catalog ($0.003/M off-peak) and the largest Go Plus allowance
-  ($200/mo). Orchestrator, builder, reviewer, and compaction all default to it.
+  ($200/mo). The session model and compaction default to it.
 - `deepseek-v4-pro` is reserved for genuinely hard slices; its allowance is
   $60/mo and cache read is ~7x flash. One 380-turn pro session measured ~$5.
 - Avoid long agentic sessions on glm-5.3 (non-flash), Grok 4.7, Kimi, or Qwen3.8
@@ -89,8 +93,8 @@ permissions allow no build commands.
 - Peak pricing (2x) is Mon-Fri 01:00-04:00 and 06:00-10:00 UTC — 21:00-00:00
   and 02:00-06:00 local (this machine is UTC-4). Work before 21:00 local is
   off-peak; marathon sessions running past 21:00 pay double on the tail.
-- Free models are available for deliberate light use but never pinned for
-  agents (see Free models below).
+- Free models are available for deliberate light use but are not used for
+  real work (see Free models below).
 
 ## Free models
 
@@ -105,14 +109,15 @@ Two different free lanes — treat them very differently:
   `opencode/glm-5.3-flash-free`, …): separate tiny limits, a 200K window, and a
   32K output cap. On this machine they died mid-task ("Free usage limit
   reached", "Insufficient account funds" on a compaction request) and cost
-  follow-up sessions. Never use them for builder/reviewer work or long sessions.
+  follow-up sessions. Never use them for long sessions or real work.
   They are now hidden entirely (see Model picker).
 
-Policy: agents stay pinned to `opencode-go/deepseek-v4.1-flash` (with `#high`
-variants where configured); free models are a deliberate session-start pick
-for light work — never a pin, never a mid-session hop. Note:
-`OPENCODE_DISABLE_FREE_MODELS=1` was considered and rejected because it hides
-the unlimited Go-lane free models along with the fragile tier.
+Policy: the session model stays `opencode-go/deepseek-v4.1-flash`. Agents
+inherit it; only the hidden compaction agent is pinned to it in the config;
+free models are a deliberate session-start pick for light work — never a pin,
+never a mid-session hop. Note: `OPENCODE_DISABLE_FREE_MODELS=1` was considered
+and rejected because it hides the unlimited Go-lane free models along with the
+fragile tier.
 
 ## Model picker
 
@@ -152,9 +157,8 @@ harmlessly. Re-enable any model by removing its ID from the disable list.
 - `opencode mcp list` → `✓ github connected`
 - `opencode service get` → env keys present (values are not printed)
 - `opencode api get /api/config` → effective merged config
-- After `nix upgrade`: spawn any builder task and confirm the orchestrator sends
-  it to reviewer, and that reviewer can run `git -C <path> diff` and `git show`
-  without permission denials.
+- After `nix upgrade`: a new session starts on `build`, `shift+tab` cycles to
+  `plan`, and the agent list contains no custom agents.
 - After `nix upgrade`: `/models` shows seven `opencode-go` entries; searching
   "free" returns the three unlimited ones, plus whatever `console-openrouter`
   still lists and `openrouter` until its API key is removed.
