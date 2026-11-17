@@ -27,6 +27,7 @@ in
     pkgs-unstable.inkscape
     obs-studio
     cosmic-monitor
+    cosmic-ext-applet-clipboard-manager
     cosmic-ext-applet-sysinfo
     gnome-disk-utility
     proton-vpn

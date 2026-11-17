@@ -19,6 +19,11 @@
       url = "github:herdrdev/herdr-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nixos-cosmic = {
+      url = "github:lilyinstarlight/nixos-cosmic";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   nixConfig = {
@@ -33,6 +38,7 @@
       home-manager,
       git-hooks,
       herdr-nix,
+      nixos-cosmic,
       ...
     }:
     let
@@ -72,6 +78,11 @@
                     };
 
                     herdr = herdr;
+
+                    # Clipboard applet isn't in nixpkgs; sysinfo comes from
+                    # unstable via cosmicNames, this one from nixos-cosmic.
+                    cosmic-ext-applet-clipboard-manager =
+                      nixos-cosmic.packages.${system}.cosmic-ext-applet-clipboard-manager;
                   }
                 )
               ];
