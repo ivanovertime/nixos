@@ -13,7 +13,7 @@ system or `/etc` files — change a `.nix` source and rebuild.
 - `modules/` — system-level NixOS modules; one concern per file. Non-service
   concerns at the top level (boot, networking, nix, packages, users) and in
   `desktop/`, `hardware/`; services in `services/` (audio, printing, docker,
-  livebook, postgres, journald)
+  journald)
 - `home/` — home-manager config, imported as a NixOS module via `modules/users.nix`
 - `hosts/spica/` — host identity/machine config; the only host is `spica`
 - `flake.nix` — inputs, outputs, overlays, formatter, checks. Shared package

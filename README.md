@@ -13,7 +13,7 @@ NixOS 26.05, one host (`spica`), fully flake-based. The setup runs COSMIC deskto
 ## What's in here
 
 - **COSMIC desktop** on AMD hardware — PipeWire audio, the Tela icon theme, systemd-boot.
-- **Everyday services**: Docker, PostgreSQL 16 with a local dev role, Livebook, printing.
+- **Everyday services**: Docker, printing.
 - **A terminal-first workflow**: herdr for panes and agent sessions, `lf` as the file manager, helix and VSCodium as editors.
 - **Automatic upkeep**: weekly upgrades, weekly garbage collection, the last 10 generations in the boot menu.
 - **Nothing hidden**: every package, service and user setting is a `.nix` file in git — see [What's not in the repo](#whats-not-in-the-repo) for the handful of things that can't be.
@@ -68,8 +68,6 @@ Only a few settings exist because of this hardware:
 │   │   ├── audio.nix              # PipeWire audio stack
 │   │   ├── printing.nix           # Printing & firmware updates
 │   │   ├── docker.nix             # Docker containers
-│   │   ├── livebook.nix           # Livebook user service
-│   │   ├── postgres.nix           # PostgreSQL 16 with a local dev role/db
 │   │   └── journald.nix           # Journal size cap
 │   └── users.nix                  # User accounts, groups, home-manager bridge
 ├── home/

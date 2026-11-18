@@ -9,7 +9,7 @@ flake; nothing is hand-edited directly on the live system.
 - `modules/` — system-level NixOS modules; one concern per file. Top level holds
   non-service concerns (boot, networking, nix, packages, users) plus `desktop/`
   and `hardware/`; services live in `modules/services/` (audio, printing,
-  docker, livebook, postgres, journald)
+  docker, journald)
 - `home/` — home-manager config (shell, editors, dev, gui, programs)
 - `flake.nix` — inputs, outputs, overlays, formatter, checks. Shared package
   overrides (e.g. the `tela-circle-green` icon theme, COSMIC aliases) are
