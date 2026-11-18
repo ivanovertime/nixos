@@ -36,13 +36,7 @@
 
   # store is optimised on write; no periodic timer needed
 
-  system.autoUpgrade = {
-    enable = true;
-    dates = "weekly";
-    flake = "github:ivanovertime/nixos";
-    allowReboot = false;
-  };
-
-  # a flake pull + build can pin all cores for ~30 min; skip while on battery
-  systemd.services.nixos-upgrade.unitConfig.ConditionACPower = true;
+  # no system.autoUpgrade: it rebuilt from the pushed remote, rolling back
+  # unpushed local switches and skipping the flake-check gate. Upgrades go
+  # through `nix update` + `nix upgrade` only.
 }

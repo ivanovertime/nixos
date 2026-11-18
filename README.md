@@ -15,7 +15,7 @@ NixOS 26.05, one host (`spica`), fully flake-based. The setup runs COSMIC deskto
 - **COSMIC desktop** on AMD hardware — PipeWire audio, the Tela icon theme, systemd-boot.
 - **Everyday services**: Docker, printing.
 - **A terminal-first workflow**: herdr for panes and agent sessions, `lf` as the file manager, helix and VSCodium as editors.
-- **Automatic upkeep**: weekly upgrades, weekly garbage collection, the last 10 generations in the boot menu.
+- **Automatic upkeep**: weekly garbage collection, weekly Docker prune, the last 10 generations in the boot menu.
 - **Nothing hidden**: every package, service and user setting is a `.nix` file in git — see [What's not in the repo](#whats-not-in-the-repo) for the handful of things that can't be.
 
 ---
@@ -62,12 +62,12 @@ Only a few settings exist because of this hardware:
 │   ├── hardware/
 │   │   └── amd.nix                # AMD GPU, firmware, microcode, backlight
 │   ├── networking.nix             # NetworkManager, Bluetooth
-│   ├── nix.nix                    # Flakes, GC, optimise, auto-upgrade
+│   ├── nix.nix                    # Flakes, GC, optimise
 │   ├── packages.nix               # System-wide GUI packages
 │   ├── services/
 │   │   ├── audio.nix              # PipeWire audio stack
 │   │   ├── printing.nix           # Printing & firmware updates
-│   │   ├── docker.nix             # Docker containers
+│   │   ├── docker.nix             # Docker, weekly prune
 │   │   └── journald.nix           # Journal size cap
 │   └── users.nix                  # User accounts, groups, home-manager bridge
 ├── home/
@@ -172,18 +172,18 @@ nix shell nixpkgs#sqlite -c sqlite3 ~/.local/share/opencode/opencode.db ".backup
 
 The system handles its own upkeep:
 
-- Weekly system upgrades via the flake (from the GitHub remote, so they work no matter where the checkout lives)
 - Weekly garbage collection (removes store paths older than 14 days)
 - Store optimisation (deduplication) happens automatically on every write
 - Boot menu limited to the latest 10 generations
+- Weekly Docker prune of anything unused for a week (volumes are kept)
 
-Reboot is not automatic — new generations apply on next reboot, or you can rebuild manually.
+System upgrades are manual on purpose: `nix update` then `nix upgrade`, so every switch passes `nix flake check` first.
 
 ### Checking the timers
 
 ```bash
-systemctl list-timers nixos-upgrade.timer nix-gc.timer
-systemctl status nixos-upgrade.timer nix-gc.timer
+systemctl list-timers nix-gc.timer docker-prune.timer
+systemctl status nix-gc.timer docker-prune.timer
 ```
 
 ### Rollback
@@ -246,8 +246,6 @@ Anything needed by both system modules and home-manager (like the `tela-circle-g
 **`nix fmt -- --check` fails in CI but everything looks fine locally.** Run `nix fmt` from the devShell to reformat, then commit.
 
 **The build works locally but CI fails.** Make sure the flake.lock is committed (`nix flake lock`), and that you've pushed the lockfile alongside your `.nix` changes.
-
-**Auto-upgrade doesn't seem to do anything.** Check the timer (`systemctl list-timers`) and the remote ref in `modules/nix.nix` — upgrades pull from `github:ivanovertime/nixos`, so uncommitted local changes won't be applied until you push.
 
 **The build fails with "No space left on device".** `/` runs close to full here. Drop older generations (`sudo nix-collect-garbage --delete-older-than 7d`) and re-run — recent rollback points survive, and a few GB come back. The store deduplicates on write already, so there is no separate optimise timer to chase.
 
