@@ -30,6 +30,8 @@
     freeMemThreshold = 5;
     freeSwapThreshold = 10;
   };
+  # one OOM policy: earlyoom is the tuned one
+  systemd.oomd.enable = false;
 
   # hibernate: resume from the swap partition declared in hosts/spica/default.nix
   boot.resumeDevice = "/dev/disk/by-uuid/eab1711b-915f-4d96-b405-4c7d27423d2d";
