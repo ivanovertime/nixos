@@ -33,6 +33,7 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
@@ -128,10 +129,14 @@
         shellHook = hooks.shellHook;
       };
 
-      checks.${system} = {
-        spica-system = (mkSystem "spica").config.system.build.toplevel;
-        spica-home = (mkSystem "spica").config.home-manager.users.ivan.home.activationPackage;
-      };
+      checks.${system} =
+        let
+          spica = self.nixosConfigurations.spica.config;
+        in
+        {
+          spica-system = spica.system.build.toplevel;
+          spica-home = spica.home-manager.users.ivan.home.activationPackage;
+        };
 
       nixosConfigurations = nixpkgs.lib.genAttrs hosts mkSystem;
     };
