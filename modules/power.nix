@@ -66,7 +66,16 @@ let
       pct=${toString brightnessBat}
     fi
 
-    ${pkgs.power-profiles-daemon}/bin/powerprofilesctl set "$profile"
+    # With After=power-profiles-daemon the daemon normally owns its bus name
+    # already; retry briefly in case a udev-triggered start races the boot
+    # start of the daemon. Brightness below applies either way.
+    ppd=${pkgs.power-profiles-daemon}/bin/powerprofilesctl
+    tries=10
+    until "$ppd" set "$profile" 2>/dev/null; do
+      tries=$((tries - 1))
+      [ "$tries" -gt 0 ] || { echo "power-state: profile $profile not applied" >&2; break; }
+      sleep 1
+    done
 
     for bl in /sys/class/backlight/*/; do
       [ -r "$bl/max_brightness" ] || continue
@@ -92,11 +101,15 @@ in
   systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
   # React to the AC adapter (ADP0) and USB-C PD source going online/offline.
+  # udev coldplug replays the adapter's "add" event at boot, so this needs no
+  # wantedBy: enabling it into multi-user.target closes an ordering cycle
+  # (systemd orders a target after the units enabled into it, this unit is
+  # After=power-profiles-daemon, and the upstream daemon unit is ordered
+  # After=multi-user.target).
   # --no-block keeps the udev worker from waiting on the (instant) script.
   systemd.services.power-state = {
     description = "Set power profile and brightness for the current power source";
     after = [ "power-profiles-daemon.service" ];
-    wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${powerState}/bin/power-state";
