@@ -10,6 +10,8 @@
       "docker"
       "video"
     ];
+    # herdr-core runs as a user unit; keep it (and its agents) past logout
+    linger = true;
   };
 
   programs.direnv = {
