@@ -21,6 +21,9 @@ in
     # Circular OpenCode mark (white code-window frame + bar on theme green),
     # generated to match the Tela-circle style; no official themed icon exists.
     "icons/Tela-circle-green-dark/scalable/apps/opencode-desktop.svg".source = ./opencode-desktop.svg;
+    # Upstream Herdr tile (ivory ground + ram mark) clipped to the same circle
+    # geometry; no official themed icon exists.
+    "icons/Tela-circle-green-dark/scalable/apps/herdr-app.svg".source = ./herdr-app.svg;
     "icons/Tela-circle-green-dark/scalable/apps/com.system76.CosmicMonitor.svg".source =
       iconPath "utilities-system-monitor";
   };
