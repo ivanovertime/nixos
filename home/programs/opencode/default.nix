@@ -163,13 +163,6 @@
             pool = true;
           };
 
-          # Manage Workers, D1, R2, KV from OpenCode. Remote, sign in via /mcps.
-          cloudflare = {
-            type = "remote";
-            url = "https://mcp.cloudflare.com/mcp";
-            pool = true;
-          };
-
           # Browser automation for UI checks. Local; drives the system Google Chrome
           # (the bundled playwright builds do not run on NixOS).
           playwright = {
