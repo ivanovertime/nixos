@@ -185,6 +185,25 @@
               "--headless"
             ];
           };
+
+          # The real Chrome through the "OpenCode Browse" extension: the relay
+          # (127.0.0.1:19988) starts on demand when an agent calls these tools,
+          # and the paired extension reconnects to it. browse is not a Nix
+          # package on purpose — it self-updates from its release channel, so
+          # it lives in ~/.local/bin and only this MCP entry is managed here.
+          # `browse install` wrote this same entry into opencode.json once
+          # (2026-11-17) and the next home-manager activation wiped it; keep
+          # it here so rebuilds stop doing that.
+          browse = {
+            type = "local";
+            command = [
+              "/home/ivan/.local/bin/browse"
+              "mcp"
+            ];
+            cwd = "/home/ivan";
+            pool = true;
+            environment.OPENCODE_BROWSER_RUNTIME = "auto-update";
+          };
         };
       };
     };
