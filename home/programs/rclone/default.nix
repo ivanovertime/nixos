@@ -15,7 +15,9 @@
 
     Service = {
       ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p %h/Drive";
-      ExecStart = "${pkgs.rclone}/bin/rclone mount gdrive: %h/Drive --vfs-cache-mode writes --dir-cache-time 12h";
+      # full cache so re-reads (video scrubbing, repeated searches) hit local
+      # disk instead of streaming from Drive; the caps bound ~/.cache growth
+      ExecStart = "${pkgs.rclone}/bin/rclone mount gdrive: %h/Drive --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 168h --dir-cache-time 12h";
       Restart = "on-failure";
       RestartSec = 5;
     };
