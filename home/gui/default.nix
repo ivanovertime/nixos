@@ -20,6 +20,7 @@ in
 {
   home.packages = with pkgs; [
     google-chrome-vaapi
+    pkgs-unstable.antigravity-hub
     pkgs-unstable.dbeaver-bin
     qbittorrent
     python3Packages.subliminal

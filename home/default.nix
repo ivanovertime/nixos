@@ -4,6 +4,7 @@
   imports = [
     ./shell/bash.nix
     ./shell/tools.nix
+    ./editors/antigravity.nix
     ./editors/helix.nix
     ./editors/vscodium.nix
     ./editors/emacs.nix

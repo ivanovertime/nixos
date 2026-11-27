@@ -14,7 +14,7 @@ NixOS 26.05, one host (`spica`), fully flake-based. The setup runs COSMIC deskto
 
 - **COSMIC desktop** on AMD hardware — PipeWire audio, the Tela icon theme, systemd-boot.
 - **Everyday services**: Docker, printing.
-- **A terminal-first workflow**: herdr for panes and agent sessions, `lf` as the file manager, helix and VSCodium as editors.
+- **A terminal-first workflow**: herdr for panes and agent sessions, `lf` as the file manager, helix, VSCodium and Antigravity IDE as editors.
 - **Automatic upkeep**: weekly garbage collection, weekly Docker prune, the last 10 generations in the boot menu.
 - **Nothing hidden**: every package, service and user setting is a `.nix` file in git — see [What's not in the repo](#whats-not-in-the-repo) for the handful of things that can't be.
 
@@ -76,6 +76,7 @@ Only a few settings exist because of this hardware:
 │   │   ├── bash.nix               # Bash config & aliases
 │   │   └── tools.nix              # eza (ls replacement)
 │   ├── editors/
+│   │   ├── antigravity.nix        # Antigravity IDE (FHS, nixpkgs-unstable)
 │   │   ├── helix.nix              # Helix editor & language servers
 │   │   └── vscodium.nix           # VSCodium & extensions
 │   ├── dev/
@@ -83,7 +84,7 @@ Only a few settings exist because of this hardware:
 │   │   ├── nix.nix                # Nix tooling (nil, nixfmt)
 │   │   └── languages.nix          # Language/dev apps (aspell)
 │   ├── gui/
-│   │   └── default.nix            # GUI media & tools (qbittorrent, GNOME utils)
+│   │   └── default.nix            # GUI apps & tools (qbittorrent, Antigravity Hub, GNOME utils)
 │   ├── desktop/
 │   │   ├── gtk.nix                # GTK theme, cursor, dconf
 │   │   ├── icons.nix              # COSMIC icon aliases for Tela theme
