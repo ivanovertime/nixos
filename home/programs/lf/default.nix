@@ -1,5 +1,22 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
+let
+  previewer = pkgs.writeShellApplication {
+    name = "lf-previewer";
+    bashOptions = [ "noglob" ];
+    runtimeInputs = with pkgs; [
+      _7zz
+      bat
+      chafa
+      coreutils
+      file
+      gnutar
+      unrar
+      unzip
+    ];
+    text = lib.removePrefix "#!/usr/bin/env bash\n" (builtins.readFile ./previewer.sh);
+  };
+in
 {
   home.packages = [
     pkgs.bat
@@ -26,7 +43,7 @@
     };
 
     previewer = {
-      source = ./previewer.sh;
+      source = lib.getExe previewer;
       keybinding = "i";
     };
 
