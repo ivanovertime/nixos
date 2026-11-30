@@ -1,5 +1,8 @@
 { ... }:
 
+let
+  swapDevice = "/dev/disk/by-uuid/eab1711b-915f-4d96-b405-4c7d27423d2d";
+in
 {
   imports = [
     ./hardware.nix
@@ -23,7 +26,14 @@
   system.nixos.label = "Spica";
 
   # explicit; systemd would discover it on its own (hardware.nix is auto-generated)
-  swapDevices = [ { device = "/dev/disk/by-uuid/eab1711b-915f-4d96-b405-4c7d27423d2d"; } ];
+  swapDevices = [ { device = swapDevice; } ];
+  boot.resumeDevice = swapDevice;
+
+  # 16 GB / 8 cores: the defaults swap this box to death.
+  nix.settings = {
+    max-jobs = 4;
+    cores = 8;
+  };
 
   time.timeZone = "America/Caracas";
 

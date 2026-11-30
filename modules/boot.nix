@@ -1,14 +1,15 @@
 { ... }:
 
 {
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
-  # the menu was 5 of the 24 s boot time
-  boot.loader.timeout = 1;
-
-  # APU: sg_display=0 avoids scatter-gather glitches with shared VRAM
-  boot.kernelParams = [ "amdgpu.sg_display=0" ];
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 10;
+    };
+    efi.canTouchEfiVariables = true;
+    # the menu was 5 of the 24 s boot time
+    timeout = 1;
+  };
 
   boot.kernel.sysctl = {
     "vm.swappiness" = 160;
@@ -32,7 +33,4 @@
   };
   # one OOM policy: earlyoom is the tuned one
   systemd.oomd.enable = false;
-
-  # hibernate: resume from the swap partition declared in hosts/spica/default.nix
-  boot.resumeDevice = "/dev/disk/by-uuid/eab1711b-915f-4d96-b405-4c7d27423d2d";
 }

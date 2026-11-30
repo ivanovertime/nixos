@@ -4,6 +4,9 @@
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.amd.updateMicrocode = true;
 
+  # APU: sg_display=0 avoids scatter-gather glitches with shared VRAM
+  boot.kernelParams = [ "amdgpu.sg_display=0" ];
+
   hardware.graphics = {
     enable = true;
   };
