@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   imports = [
@@ -36,8 +36,10 @@
         email = "20419834+ivanovertime@users.noreply.github.com";
       };
       credential = {
-        "https://github.com".helper = "!/etc/profiles/per-user/ivan/bin/gh auth git-credential";
-        "https://gist.github.com".helper = "!/etc/profiles/per-user/ivan/bin/gh auth git-credential";
+        "https://github.com".helper =
+          "!/etc/profiles/per-user/${config.home.username}/bin/gh auth git-credential";
+        "https://gist.github.com".helper =
+          "!/etc/profiles/per-user/${config.home.username}/bin/gh auth git-credential";
       };
     };
   };

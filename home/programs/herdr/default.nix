@@ -1,12 +1,11 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
 
 let
-  libnotify = pkgs.libnotify;
-
   # herdr-core is the runtime the app and the phone talk to; the TUI below
   # keeps its own server and agents until we drop it.
   herdr-core = pkgs.callPackage ./core.nix { };
@@ -25,7 +24,7 @@ in
     pkgs.herdr
     herdr-core
     herdr-app
-    libnotify
+    pkgs.libnotify
   ];
 
   home.activation.herdrIntegrations = lib.hm.dag.entryAfter [ "writeBoundary" ] (
@@ -45,7 +44,7 @@ in
       ExecStart = "${pkgs.herdr}/bin/herdr server";
       Restart = "on-failure";
       RestartSec = 5;
-      Environment = "PATH=/etc/profiles/per-user/ivan/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin";
+      Environment = "PATH=/etc/profiles/per-user/${config.home.username}/bin:/nix/var/nix/profiles/default/bin:/run/current-system/sw/bin:/usr/bin:/bin";
     };
     Install = {
       WantedBy = [ "default.target" ];

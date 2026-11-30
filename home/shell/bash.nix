@@ -1,6 +1,7 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
+  flakeDir = "${config.home.homeDirectory}/Source/nixos";
   herdrCompletions = pkgs.runCommand "herdr-bash-completions" { } ''
     ${pkgs.herdr}/bin/herdr completion bash > $out
   '';
@@ -34,15 +35,15 @@ in
         case "$1" in
           upgrade)
             shift
-            command nix flake check /home/ivan/Source/nixos && sudo nixos-rebuild switch "$@"
+            command nix flake check ${flakeDir} && sudo nixos-rebuild switch "$@"
             ;;
           update)
             shift
-            command nix flake update /home/ivan/Source/nixos "$@" || return 1
-            if command nix flake check /home/ivan/Source/nixos; then
+            command nix flake update ${flakeDir} "$@" || return 1
+            if command nix flake check ${flakeDir}; then
               echo "flake.lock updated and verified"
             else
-              git -C /home/ivan/Source/nixos checkout -- flake.lock
+              git -C ${flakeDir} checkout -- flake.lock
               echo "check failed — flake.lock reverted" >&2
               return 1
             fi
@@ -54,11 +55,6 @@ in
       }
     '';
     shellAliases = {
-      ls = "eza --icons=always --group-directories-first";
-      ll = "eza --long --git --icons=always --group-directories-first --header";
-      la = "eza --all --icons=always --group-directories-first";
-      lla = "eza --long --all --git --icons=always --group-directories-first --header";
-      lt = "eza --tree --icons=always";
       hd = "herdr";
       cpr = "pkill cosmic-panel";
       oc = "opencode";

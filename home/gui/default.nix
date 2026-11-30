@@ -23,7 +23,6 @@ in
     pkgs-unstable.antigravity-hub
     pkgs-unstable.dbeaver-bin
     qbittorrent
-    python3Packages.subliminal
     gthumb
     pkgs-unstable.inkscape
     obs-studio

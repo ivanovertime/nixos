@@ -3,7 +3,7 @@
 {
   programs.eza = {
     enable = true;
-    icons = "always";
+    icons = "auto";
     colors = "auto";
     git = true;
     extraOptions = [

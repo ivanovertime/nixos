@@ -5,7 +5,10 @@ let
   celluloidInput = ./input.conf;
 in
 {
-  home.packages = [ pkgs.celluloid ];
+  home.packages = with pkgs; [
+    celluloid
+    python3Packages.subliminal
+  ];
 
   # autosub for plain mpv and Celluloid alike
   xdg.configFile."mpv/scripts/autosub.lua".source = celluloidAutosub;
