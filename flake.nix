@@ -78,12 +78,11 @@
                       colorVariants = [ "green" ];
                     };
 
-                    herdr = herdr;
+                    inherit herdr;
 
                     # Clipboard applet isn't in nixpkgs; sysinfo comes from
                     # unstable via cosmicNames, this one from nixos-cosmic.
-                    cosmic-ext-applet-clipboard-manager =
-                      nixos-cosmic.packages.${system}.cosmic-ext-applet-clipboard-manager;
+                    inherit (nixos-cosmic.packages.${system}) cosmic-ext-applet-clipboard-manager;
                   }
                 )
               ];
@@ -106,7 +105,7 @@
           # only when the lock changed; CI re-runs the same check.
           flake-lock-gate = {
             enable = true;
-            entry = "${pkgs.nix}/bin/nix flake check /home/ivan/Source/nixos";
+            entry = "${pkgs.nix}/bin/nix flake check";
             pass_filenames = false;
             files = "flake\\.lock$";
             stages = [ "pre-push" ];
@@ -126,16 +125,33 @@
           pkgs.nixfmt
           pkgs.statix
         ];
-        shellHook = hooks.shellHook;
+        inherit (hooks) shellHook;
       };
 
       checks.${system} =
-        let
-          spica = self.nixosConfigurations.spica.config;
-        in
-        {
-          spica-system = spica.system.build.toplevel;
-          spica-home = spica.home-manager.users.ivan.home.activationPackage;
+        builtins.listToAttrs (
+          builtins.concatMap (
+            host:
+            let
+              cfg = self.nixosConfigurations.${host}.config;
+            in
+            [
+              {
+                name = "${host}-system";
+                value = cfg.system.build.toplevel;
+              }
+              {
+                name = "${host}-home";
+                value = cfg.home-manager.users.ivan.home.activationPackage;
+              }
+            ]
+          ) hosts
+        )
+        // {
+          statix = pkgs.runCommand "statix-check" { } ''
+            ${pkgs.statix}/bin/statix check -c ${./statix.toml} ${self}
+            touch $out
+          '';
         };
 
       nixosConfigurations = nixpkgs.lib.genAttrs hosts mkSystem;
