@@ -10,7 +10,7 @@
 ;;   ~/.config/cosmic/com.system76.CosmicTheme.Dark.Builder/v2/bg_color
 
 (defconst kurotake--cosmic-dir
-  (expand-file-name "~/.config/cosmic/")
+  (expand-file-name "cosmic/" (or (getenv "XDG_CONFIG_HOME") "~/.config"))
   "Directory where COSMIC stores its theme configuration.")
 
 (defun kurotake--rgb-to-hex (red green blue)
@@ -27,7 +27,7 @@
       (insert-file-contents file)
       (let ((text (replace-regexp-in-string "[[:space:]]+" " " (buffer-string))))
         (when (string-match
-               "red: \\([0-9.]+\\)[^0-9]*green: \\([0-9.]+\\)[^0-9]*blue: \\([0-9.]+\\)"
+               "red: \\([0-9.eE+-]+\\)[^0-9.-]*green: \\([0-9.eE+-]+\\)[^0-9.-]*blue: \\([0-9.eE+-]+\\)"
                text)
           (kurotake--rgb-to-hex (string-to-number (match-string 1 text))
                                 (string-to-number (match-string 2 text))
@@ -67,7 +67,6 @@
        (dim "#808080")       ; COSMIC neutral_6
        (selection (kurotake--mix accent bg 0.30))
        (accent-dim (kurotake--mix accent bg 0.65))
-       (accent-soft (kurotake--mix accent bg 0.15))
        (green "#7db46c")
        (green-soft (kurotake--mix green bg 0.15))
        (orange "#d2691e")

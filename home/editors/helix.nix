@@ -16,6 +16,10 @@
 
     languages = {
       language-server = {
+        nil = {
+          command = "${pkgs.nil}/bin/nil";
+          config.nil.formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
+        };
         elixir-ls.command = "${pkgs.elixir-ls}/bin/elixir-ls";
         phpactor.command = "${pkgs.phpactor}/bin/phpactor";
         typescript-language-server = {

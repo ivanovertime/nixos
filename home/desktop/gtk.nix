@@ -1,19 +1,25 @@
 { pkgs, ... }:
 
+let
+  themeName = "adw-gtk3-dark";
+  iconThemeName = "Tela-circle-green-dark";
+  cursorName = "Bibata-Modern-Classic";
+  cursorSize = 24;
+in
 {
   gtk = {
     enable = true;
     theme = {
       package = pkgs.adw-gtk3;
-      name = "adw-gtk3-dark";
+      name = themeName;
     };
     gtk4.theme = {
       package = pkgs.adw-gtk3;
-      name = "adw-gtk3-dark";
+      name = themeName;
     };
     iconTheme = {
       package = pkgs.tela-circle-green;
-      name = "Tela-circle-green-dark";
+      name = iconThemeName;
     };
   };
 
@@ -21,19 +27,18 @@
 
   home.pointerCursor = {
     gtk.enable = true;
-    x11.enable = true;
     package = pkgs.bibata-cursors;
-    name = "Bibata-Modern-Classic";
-    size = 24;
+    name = cursorName;
+    size = cursorSize;
   };
 
   dconf.settings = {
     "org/gnome/desktop/interface" = {
-      cursor-theme = "Bibata-Modern-Classic";
-      cursor-size = 24;
-      gtk-theme = "adw-gtk3-dark";
+      cursor-theme = cursorName;
+      cursor-size = cursorSize;
+      gtk-theme = themeName;
       color-scheme = "prefer-dark";
-      icon-theme = "Tela-circle-green-dark";
+      icon-theme = iconThemeName;
     };
   };
 }
