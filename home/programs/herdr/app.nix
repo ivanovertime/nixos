@@ -62,4 +62,9 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix PATH : ${herdr-core}/bin
     runHook postInstall
   '';
+
+  meta = {
+    platforms = [ "x86_64-linux" ];
+    mainProgram = "herdr-app";
+  };
 })

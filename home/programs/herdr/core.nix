@@ -18,4 +18,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     ln -s herdr-core $out/bin/hc
     runHook postInstall
   '';
+
+  meta = {
+    platforms = [ "x86_64-linux" ];
+    mainProgram = "herdr-core";
+  };
 })
