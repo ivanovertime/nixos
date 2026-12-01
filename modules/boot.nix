@@ -5,6 +5,7 @@
     systemd-boot = {
       enable = true;
       configurationLimit = 10;
+      editor = false;
     };
     efi.canTouchEfiVariables = true;
     # the menu was 5 of the 24 s boot time

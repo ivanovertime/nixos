@@ -6,32 +6,57 @@ let
   # this script is the only way to flip it. Kernel >= 6.18 exposes charge_types
   # ("Standard" / "Long_Life"); older kernels use the deprecated conservation_mode
   # node (0 / 1) — fall back to it when charge_types is absent.
-  batteryCharge = pkgs.writeShellScriptBin "battery-charge" ''
-    set -eu
+  batteryCharge = pkgs.writeShellApplication {
+    name = "battery-charge";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      node=/sys/class/power_supply/BAT0/charge_types
+      max=Standard
+      cap=Long_Life
 
-    node=/sys/class/power_supply/BAT0/charge_types
-    max=Standard
-    cap=Long_Life
+      if [ ! -e "$node" ]; then
+        for candidate in \
+          /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode \
+          /sys/devices/pci0000:00/0000:00:14.3/PNP0C09:00/VPC2004:00/conservation_mode; do
+          if [ -e "$candidate" ]; then
+            node="$candidate"
+            max=0
+            cap=1
+            break
+          fi
+        done
+      fi
 
-    if [ ! -w "$node" ]; then
-      node=/sys/devices/pci0000:00/0000:00:14.3/PNP0C09:00/VPC2004:00/conservation_mode
-      max=0
-      cap=1
-    fi
+      case "''${1:-}" in
+        max | longlife)
+          if [ ! -w "$node" ]; then
+            echo "battery-charge: $node is not writable (try sudo)" >&2
+            exit 1
+          fi
+          if [ "$1" = "max" ]; then
+            echo "$max" > "$node"
+          else
+            echo "$cap" > "$node"
+          fi
+          ;;
+        status)
+          if [ ! -r "$node" ]; then
+            echo "battery-charge: no readable charge node" >&2
+            exit 1
+          fi
+          ;;
+        *)
+          echo "usage: battery-charge {max|longlife|status}" >&2
+          exit 1
+          ;;
+      esac
 
-    [ -w "$node" ] || { echo "battery-charge: no writable charge node" >&2; exit 1; }
-
-    case "''${1:-}" in
-      max)      echo "$max" > "$node" ;;
-      longlife) echo "$cap" > "$node" ;;
-      status)   : ;;
-      *) echo "usage: battery-charge {max|longlife|status}" >&2; exit 1 ;;
-    esac
-
-    echo "mode:  $(cat "$node")"
-    [ -r /sys/class/power_supply/BAT0/capacity ] &&
-      echo "level: $(cat /sys/class/power_supply/BAT0/capacity)%"
-  '';
+      echo "mode:  $(cat "$node")"
+      if [ -r /sys/class/power_supply/BAT0/capacity ]; then
+        echo "level: $(cat /sys/class/power_supply/BAT0/capacity)%"
+      fi
+    '';
+  };
 
   # Brightness (%) applied when the machine switches to mains / battery. This
   # laptop has no ambient light sensor, so battery-aware fixed levels are the
@@ -42,47 +67,54 @@ let
   # Applied on every AC plug/unplug (udev) and at boot: power profile for the
   # CPU and brightness for the panel. Manual changes survive until the next
   # power event, which reapplies these defaults.
-  powerState = pkgs.writeShellScriptBin "power-state" ''
-    set -eu
+  powerState = pkgs.writeShellApplication {
+    name = "power-state";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.power-profiles-daemon
+    ];
+    text = ''
+      online=0
+      for d in /sys/class/power_supply/*/; do
+        [ -r "$d/type" ] || continue
+        case "$(cat "$d/type")" in
+          Mains | USB)
+            if [ "$(cat "$d/online" 2>/dev/null || echo 0)" = 1 ]; then
+              online=1
+              break
+            fi
+            ;;
+        esac
+      done
 
-    online=0
-    for d in /sys/class/power_supply/*/; do
-      [ -r "$d/type" ] || continue
-      case "$(cat "$d/type")" in
-        Mains|USB)
-          if [ "$(cat "$d/online" 2>/dev/null || echo 0)" = 1 ]; then
-            online=1
-            break
-          fi
-          ;;
-      esac
-    done
+      if [ "$online" = 1 ]; then
+        profile=performance
+        pct=${toString brightnessAc}
+      else
+        profile=power-saver
+        pct=${toString brightnessBat}
+      fi
 
-    if [ "$online" = 1 ]; then
-      profile=performance
-      pct=${toString brightnessAc}
-    else
-      profile=power-saver
-      pct=${toString brightnessBat}
-    fi
+      # With After=power-profiles-daemon the daemon normally owns its bus name
+      # already; retry briefly in case a udev-triggered start races the boot
+      # start of the daemon. Brightness below applies either way.
+      tries=10
+      until powerprofilesctl set "$profile" 2>/dev/null; do
+        tries=$((tries - 1))
+        if [ "$tries" -le 0 ]; then
+          echo "power-state: profile $profile not applied" >&2
+          break
+        fi
+        sleep 1
+      done
 
-    # With After=power-profiles-daemon the daemon normally owns its bus name
-    # already; retry briefly in case a udev-triggered start races the boot
-    # start of the daemon. Brightness below applies either way.
-    ppd=${pkgs.power-profiles-daemon}/bin/powerprofilesctl
-    tries=10
-    until "$ppd" set "$profile" 2>/dev/null; do
-      tries=$((tries - 1))
-      [ "$tries" -gt 0 ] || { echo "power-state: profile $profile not applied" >&2; break; }
-      sleep 1
-    done
-
-    for bl in /sys/class/backlight/*/; do
-      [ -r "$bl/max_brightness" ] || continue
-      max=$(cat "$bl/max_brightness")
-      echo $((max * pct / 100)) > "$bl/brightness"
-    done
-  '';
+      for bl in /sys/class/backlight/*/; do
+        [ -r "$bl/max_brightness" ] || continue
+        max=$(cat "$bl/max_brightness")
+        echo $((max * pct / 100)) > "$bl/brightness"
+      done
+    '';
+  };
 in
 {
   services.upower = {

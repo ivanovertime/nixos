@@ -23,11 +23,11 @@
   # pci-id-parser (cosmic_monitor) resolves device names from the first
   # pci.ids under /usr/share/{hwdata,misc}; neither exists on NixOS, so the
   # sysinfo applet warns "failed to get name from PCI ID database" on every
-  # refresh. buildEnv cannot link bare files, hence the FHS symlink.
-  system.activationScripts.pci-ids = ''
-    mkdir -p /usr/share/misc
-    ln -sfn ${pkgs.pciutils}/share/pci.ids /usr/share/misc/pci.ids
-  '';
+  # refresh. buildEnv cannot link bare files, hence the tmpfiles symlink.
+  systemd.tmpfiles.rules = [
+    "d /usr/share/misc 0755 root root -"
+    "L+ /usr/share/misc/pci.ids - - - - ${pkgs.pciutils}/share/pci.ids"
+  ];
 
   programs.dconf.enable = true;
 

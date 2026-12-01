@@ -29,10 +29,10 @@ in
   swapDevices = [ { device = swapDevice; } ];
   boot.resumeDevice = swapDevice;
 
-  # 16 GB / 8 cores: the defaults swap this box to death.
+  # 16 GB / 8 cores: cap at 2 × 4 = 8 build threads so builds don't swap this box to death.
   nix.settings = {
-    max-jobs = 4;
-    cores = 8;
+    max-jobs = 2;
+    cores = 4;
   };
 
   time.timeZone = "America/Caracas";
