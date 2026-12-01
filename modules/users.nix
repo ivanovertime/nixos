@@ -1,4 +1,4 @@
-{ pkgs-unstable, ... }:
+{ ... }:
 
 {
   users.users.ivan = {
@@ -10,7 +10,7 @@
       "docker"
       "video"
     ];
-    # herdr-core runs as a user unit; keep it (and its agents) past logout
+    # herdr-server (and herdr-core) run as user units; keep them past logout
     linger = true;
   };
 
@@ -24,7 +24,6 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
-    extraSpecialArgs = { inherit pkgs-unstable; };
     users.ivan = import ../home;
   };
 }

@@ -1,15 +1,35 @@
 # home-manager owns opencode.json and the global AGENTS.md
-{ config, pkgs-unstable, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
+let
+  # Wrapper pins both `node` and `npx` on PATH without polluting the user's
+  # shell PATH (important when OpenCode Desktop starts outside a login shell).
+  playwrightMcp = pkgs.writeShellApplication {
+    name = "playwright-mcp";
+    runtimeInputs = [ pkgs.nodejs ];
+    text = ''
+      exec npx -y @playwright/mcp@0.0.85 \
+        --browser chrome \
+        --executable-path ${pkgs.unstable.google-chrome}/bin/google-chrome-stable \
+        --headless \
+        "$@"
+    '';
+  };
+in
 {
   # GUI client for the same OpenCode engine (Electron).
   home.packages = [
-    pkgs-unstable.opencode-desktop
+    pkgs.unstable.opencode-desktop
   ];
 
   programs.opencode = {
     enable = true;
-    package = pkgs-unstable.opencode;
+    package = pkgs.unstable.opencode;
 
     settings = {
       # Go flash workhorse: cheapest cache read in the Go catalog and the
@@ -58,16 +78,7 @@
           # (the bundled playwright builds do not run on NixOS).
           playwright = {
             type = "local";
-            command = [
-              "npx"
-              "-y"
-              "@playwright/mcp@0.0.85"
-              "--browser"
-              "chrome"
-              "--executable-path"
-              "${pkgs-unstable.google-chrome}/bin/google-chrome-stable"
-              "--headless"
-            ];
+            command = [ (lib.getExe playwrightMcp) ];
           };
 
           # The real Chrome through the "OpenCode Browse" extension: the relay

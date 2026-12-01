@@ -1,8 +1,8 @@
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 let
   # current-generation Chrome feature names; verify at chrome://gpu
-  google-chrome-vaapi = pkgs-unstable.google-chrome.override {
+  google-chrome-vaapi = pkgs.unstable.google-chrome.override {
     commandLineArgs = "--enable-features=VaapiVideoDecoder,AcceleratedVideoDecodeLinuxGL";
   };
 
@@ -20,11 +20,11 @@ in
 {
   home.packages = with pkgs; [
     google-chrome-vaapi
-    pkgs-unstable.antigravity-hub
-    pkgs-unstable.dbeaver-bin
+    unstable.antigravity-hub
+    unstable.dbeaver-bin
     qbittorrent
     gthumb
-    pkgs-unstable.inkscape
+    unstable.inkscape
     obs-studio
     cosmic-monitor
     cosmic-ext-applet-clipboard-manager

@@ -19,16 +19,6 @@
       url = "github:herdrdev/herdr-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    nixos-cosmic = {
-      url = "github:lilyinstarlight/nixos-cosmic";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  nixConfig = {
-    extra-substituters = [ "https://herdr.cachix.org" ];
-    extra-trusted-public-keys = [ "herdr.cachix.org-1:3nH7IStRsS0ASfdonA0DCRR2ZrSCeWitZ7Kwew0cR4I=" ];
   };
 
   outputs =
@@ -39,7 +29,6 @@
       home-manager,
       git-hooks,
       herdr-nix,
-      nixos-cosmic,
       ...
     }:
     let
@@ -61,15 +50,15 @@
       mkSystem =
         host:
         nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit pkgs-unstable; };
           modules = [
             {
               nixpkgs.overlays = [
                 (
-                  final: prev:
+                  _: prev:
                   (nixpkgs.lib.genAttrs cosmicNames (n: pkgs-unstable.${n}))
                   // {
+                    unstable = pkgs-unstable;
+
                     # stable's COSMIC module still uses the pre-rename name.
                     cosmic-applibrary = pkgs-unstable.cosmic-app-library;
 
@@ -80,9 +69,11 @@
 
                     inherit herdr;
 
-                    # Clipboard applet isn't in nixpkgs; sysinfo comes from
-                    # unstable via cosmicNames, this one from nixos-cosmic.
-                    inherit (nixos-cosmic.packages.${system}) cosmic-ext-applet-clipboard-manager;
+                    # Clipboard applet isn't in nixpkgs; packaged locally to avoid
+                    # pulling the stale nixos-cosmic flake input.
+                    cosmic-ext-applet-clipboard-manager =
+                      prev.callPackage ./packages/cosmic-ext-applet-clipboard-manager.nix
+                        { };
                   }
                 )
               ];
@@ -101,6 +92,20 @@
             files = "\\.nix$";
           };
 
+          statix = {
+            enable = true;
+            entry = "${pkgs.statix}/bin/statix check -c ${./statix.toml}";
+            pass_filenames = false;
+            files = "\\.nix$";
+          };
+
+          deadnix = {
+            enable = true;
+            entry = "${pkgs.deadnix}/bin/deadnix --fail";
+            files = "\\.nix$";
+            excludes = [ "^hosts/spica/hardware\\.nix$" ];
+          };
+
           # Gate: never let a broken flake.lock reach trunk. Runs on pre-push,
           # only when the lock changed; CI re-runs the same check.
           flake-lock-gate = {
@@ -114,14 +119,41 @@
       };
     in
     {
-      formatter.${system} = pkgs.writeShellScriptBin "nixfmt-flake" ''
-        set -euo pipefail
-        cd "''${PRJ_ROOT:-$(pwd)}"
-        exec ${pkgs.nixfmt}/bin/nixfmt "$@" $(${pkgs.git}/bin/git ls-files '*.nix')
-      '';
+      formatter.${system} = pkgs.writeShellApplication {
+        name = "nixfmt-flake";
+        runtimeInputs = [
+          pkgs.git
+          pkgs.nixfmt
+        ];
+        text = ''
+          has_path=0
+          for arg in "$@"; do
+            case "$arg" in
+              -*) ;;
+              *)
+                has_path=1
+                break
+                ;;
+            esac
+          done
+
+          if [ "$has_path" = 1 ]; then
+            exec nixfmt "$@"
+          fi
+
+          root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+          cd "$root"
+          mapfile -d "" -t files < <(git ls-files -z '*.nix')
+          if [ "''${#files[@]}" -eq 0 ]; then
+            exit 0
+          fi
+          exec nixfmt "$@" -- "''${files[@]}"
+        '';
+      };
 
       devShells.${system}.default = pkgs.mkShell {
         packages = [
+          pkgs.deadnix
           pkgs.nixfmt
           pkgs.statix
         ];
@@ -140,18 +172,17 @@
                 name = "${host}-system";
                 value = cfg.system.build.toplevel;
               }
-              {
-                name = "${host}-home";
-                value = cfg.home-manager.users.ivan.home.activationPackage;
-              }
             ]
+            ++ map (user: {
+              name = "${host}-home-${user}";
+              value = cfg.home-manager.users.${user}.home.activationPackage;
+            }) (builtins.attrNames cfg.home-manager.users)
           ) hosts
         )
         // {
-          statix = pkgs.runCommand "statix-check" { } ''
-            ${pkgs.statix}/bin/statix check -c ${./statix.toml} ${self}
-            touch $out
-          '';
+          # Single source of truth for nixfmt, statix, and deadnix across
+          # pre-commit hooks and `nix flake check`.
+          pre-commit = hooks;
         };
 
       nixosConfigurations = nixpkgs.lib.genAttrs hosts mkSystem;

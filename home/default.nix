@@ -1,4 +1,4 @@
-{ config, ... }:
+{ ... }:
 
 {
   imports = [
@@ -35,16 +35,13 @@
         name = "Ivan Alvarez";
         email = "20419834+ivanovertime@users.noreply.github.com";
       };
-      credential = {
-        "https://github.com".helper =
-          "!/etc/profiles/per-user/${config.home.username}/bin/gh auth git-credential";
-        "https://gist.github.com".helper =
-          "!/etc/profiles/per-user/${config.home.username}/bin/gh auth git-credential";
-      };
     };
   };
 
-  programs.starship.enable = true;
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true;
+  };
 
-  programs.home-manager.enable = true;
+  programs.starship.enable = true;
 }

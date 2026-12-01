@@ -1,11 +1,10 @@
-{ pkgs, pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
     fd
     ripgrep
     shellcheck
-    gh
     curl
     jq
     wget
@@ -26,9 +25,9 @@
     # pi image paste (Ctrl+V) on Wayland
     wl-clipboard
 
-    pkgs-unstable.antigravity-cli
+    unstable.antigravity-cli
 
     # unfree (unstable input has allowUnfree)
-    pkgs-unstable.claude-code
+    unstable.claude-code
   ];
 }

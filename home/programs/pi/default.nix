@@ -1,7 +1,7 @@
-{ pkgs-unstable, ... }:
+{ pkgs, ... }:
 
 {
-  home.packages = [ pkgs-unstable.pi-coding-agent ];
+  home.packages = [ pkgs.unstable.pi-coding-agent ];
 
   home.sessionVariables = {
     # Nix owns updates; skip the CLI's check
