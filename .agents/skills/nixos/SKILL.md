@@ -11,22 +11,23 @@ system or `/etc` files — change a `.nix` source and rebuild.
 ## Layout
 
 - `modules/` — system-level NixOS modules; one concern per file. Non-service
-  concerns at the top level (boot, networking, nix, packages, users) and in
-  `desktop/`, `hardware/`; services in `services/` (audio, printing, docker,
+  concerns at the top level (boot, power, networking, nix, packages, users) and
+  in `desktop/`, `hardware/`; services in `services/` (audio, printing, docker,
   journald)
 - `home/` — home-manager config, imported as a NixOS module via `modules/users.nix`
+- `packages/` — local package derivations not in nixpkgs
 - `hosts/spica/` — host identity/machine config; the only host is `spica`
-- `flake.nix` — inputs, outputs, overlays, formatter, checks. Shared package
-  overrides (e.g. `tela-circle-green` icon theme, COSMIC aliases) live in the
-  overlay here, not in per-file imports.
+- `flake.nix` — inputs, outputs, overlays (`pkgs.unstable`, `tela-circle-green`,
+  COSMIC packages), formatter, checks.
 
 A single rebuild applies both system and user (home-manager) config.
 
 ## Before finishing any change
 
 1. `nix fmt` — format the module (runs `nixfmt` on git-tracked `*.nix`)
-2. `nix flake check` — evaluates and builds `spica-system` + `spica-home`; this
-   is the same check CI runs, and it catches most evaluation errors early
+2. `nix flake check` — runs `nixfmt --check`, `statix`, `deadnix`, and evaluates
+   and builds `spica-system` + `spica-home-ivan`; this is the same check CI runs,
+   and it catches evaluation and lint errors early
 
 ## Rebuild
 
@@ -38,8 +39,9 @@ A single rebuild applies both system and user (home-manager) config.
 
 ## Conventions
 
-- COSMIC packages come from `nixpkgs-unstable`; add new cosmic packages to the
-  auto-discovered set in `flake.nix` (`cosmicNames`).
+- COSMIC packages come from `nixpkgs-unstable`; packages matching
+  `^(cosmic|xdg-desktop-portal-cosmic)` are auto-discovered in `flake.nix`
+  (`cosmicNames`), and non-matching packages need an explicit overlay entry.
 - New packages/settings: prefer existing module files unless the concern is
   distinct.
 - If adding a home-manager-managed config file under `~/.config`, declare it as
