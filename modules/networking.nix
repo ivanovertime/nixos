@@ -1,10 +1,7 @@
-{ pkgs, ... }:
+{ ... }:
 
 {
-  networking.networkmanager = {
-    enable = true;
-    plugins = [ pkgs.networkmanager-openvpn ];
-  };
+  networking.networkmanager.enable = true;
 
   # Herdr Mobile reaches herdr-core via Tailscale SSH (`tailscale up --ssh`)
   services.tailscale = {

@@ -30,7 +30,6 @@ in
     cosmic-ext-applet-clipboard-manager
     cosmic-ext-applet-sysinfo
     gnome-disk-utility
-    proton-vpn
     spotify-wayland
   ];
 }
