@@ -28,6 +28,10 @@ in
     Unit = {
       Description = "Google Drive (rclone FUSE mount)";
       ConditionPathExists = "%h/.config/rclone/rclone.conf";
+      # An expired OAuth token cannot heal by retrying; give up after a few
+      # attempts instead of restart-looping every 5s and flooding the journal.
+      StartLimitIntervalSec = 300;
+      StartLimitBurst = 3;
     };
 
     Service = {
