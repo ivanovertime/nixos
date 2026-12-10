@@ -11,7 +11,6 @@ in
     ../../modules/power.nix
     ../../modules/networking.nix
     ../../modules/desktop/gnome.nix
-    ../../modules/desktop/niri.nix
     ../../modules/desktop/fonts.nix
     ../../modules/hardware/amd.nix
     ../../modules/services/audio.nix

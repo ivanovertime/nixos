@@ -132,6 +132,10 @@ in
   services.logind.settings.Login.HandleLidSwitch = "suspend-then-hibernate";
   systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
+  # power-state.service below calls powerprofilesctl; the daemon must be on
+  # the bus. (Was enabled from the niri module before it was removed.)
+  services.power-profiles-daemon.enable = true;
+
   # React to the AC adapter (ADP0) and USB-C PD source going online/offline.
   # udev coldplug replays the adapter's "add" event at boot, so this needs no
   # wantedBy: enabling it into multi-user.target closes an ordering cycle

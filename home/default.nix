@@ -14,7 +14,6 @@
     ./gui/default.nix
     ./desktop/gtk.nix
     ./desktop/mime.nix
-    ./desktop/niri.nix
     ./programs/celluloid
     ./programs/pi
     ./programs/herdr

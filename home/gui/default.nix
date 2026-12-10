@@ -7,7 +7,7 @@ let
   };
 
   # Spotify's bundled Chromium defaults to X11; the ozone hint keeps it on
-  # Wayland under both GNOME and niri.
+  # Wayland under GNOME.
   spotify-wayland = pkgs.symlinkJoin {
     name = "spotify-${pkgs.spotify.version}";
     paths = [ pkgs.spotify ];
