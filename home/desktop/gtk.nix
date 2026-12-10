@@ -7,23 +7,25 @@ let
   cursorSize = 24;
 in
 {
+  # adw-gtk3 is a GTK3 port of libadwaita. libadwaita apps (GNOME Settings,
+  # Nautilus, Text Editor) deliberately ignore gtk-theme-name and always build
+  # on Adwaita with dark mode from color-scheme. Injecting the theme's
+  # gtk-4.0 CSS over them (home-manager's gtk4.theme) breaks their color
+  # variables, so GTK4 is left to Adwaita here.
   gtk = {
     enable = true;
     theme = {
       package = pkgs.adw-gtk3;
       name = themeName;
     };
-    gtk4.theme = {
-      package = pkgs.adw-gtk3;
-      name = themeName;
-    };
+    # Home-manager <26.05 defaults gtk4.theme to gtk.theme; pin it off so the
+    # adw-gtk3 CSS is not injected over libadwaita apps.
+    gtk4.theme = null;
     iconTheme = {
       package = pkgs.tela-circle-green;
       name = iconThemeName;
     };
   };
-
-  xdg.configFile."gtk-4.0/gtk.css".force = true;
 
   home.pointerCursor = {
     gtk.enable = true;
