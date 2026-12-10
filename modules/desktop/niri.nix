@@ -7,8 +7,8 @@
     useNautilus = false;
   };
 
-  # Explicitly enabled (COSMIC pulls this in implicitly; power-state.service and
-  # Noctalia's power-profile switcher both rely on it).
+  # Explicitly enabled: power-state.service and Noctalia's power-profile
+  # switcher both rely on it.
   services.power-profiles-daemon.enable = true;
 
   # Thunar + mount/trash/thumbnail support for Niri sessions.

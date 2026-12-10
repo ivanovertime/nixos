@@ -25,7 +25,8 @@
   };
 
   # OOM guard for dev loads: with 14 GiB visible the kernel OOM-killer would
-  # pick the biggest process — usually cosmic-comp, taking the session with it.
+  # pick the biggest process — usually chrome, or gnome-shell taking the
+  # session with it.
   # earlyoom SIGTERMs the hungriest process before the kernel gets there.
   services.earlyoom = {
     enable = true;
