@@ -6,8 +6,8 @@ let
     commandLineArgs = "--enable-features=VaapiVideoDecoder,AcceleratedVideoDecodeLinuxGL";
   };
 
-  # Spotify's bundled Chromium defaults to X11 and xwayland is disabled here,
-  # so the ozone hint has to be on the command line.
+  # Spotify's bundled Chromium defaults to X11; the ozone hint keeps it on
+  # Wayland under both GNOME and niri.
   spotify-wayland = pkgs.symlinkJoin {
     name = "spotify-${pkgs.spotify.version}";
     paths = [ pkgs.spotify ];

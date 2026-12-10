@@ -19,7 +19,8 @@ let
 
     environment {
         QT_QPA_PLATFORM "wayland"
-        // Override COSMIC's global QT_QPA_PLATFORMTHEME so Qt/Noctalia don't look for COSMIC daemons.
+        // Override the system-wide qt.platformTheme (gnome) so Qt/Noctalia
+        // don't pull GNOME theming into this session.
         QT_QPA_PLATFORMTHEME null
         SDL_VIDEODRIVER "wayland"
         _JAVA_AWT_WM_NONREPARENTING "1"
