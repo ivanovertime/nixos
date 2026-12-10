@@ -1,8 +1,15 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
+
+  # One app per role: Celluloid, Loupe and Decibels cover video, images and
+  # local audio, so GNOME's own alternatives are dropped.
+  environment.gnome.excludePackages = with pkgs; [
+    showtime
+    gnome-music
+  ];
 
   # Qt apps (qbittorrent, obs) follow the GTK theme — replaces the old
   # QT_QPA_PLATFORMTHEME=cosmic session variable.

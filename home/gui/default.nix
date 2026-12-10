@@ -23,7 +23,6 @@ in
     unstable.antigravity-hub
     unstable.dbeaver-bin
     qbittorrent
-    gthumb
     unstable.inkscape
     obs-studio
     gnome-disk-utility
