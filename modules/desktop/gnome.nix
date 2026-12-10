@@ -4,12 +4,13 @@
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
-  # One app per role: Celluloid, Loupe and Decibels cover video, images and
+  # One app per role: Celluloid, Loupe and Lollypop cover video, images and
   # local audio, and Chrome is the browser, so GNOME's own alternatives are
   # dropped.
   environment.gnome.excludePackages = with pkgs; [
     showtime
     gnome-music
+    decibels
     epiphany
   ];
 

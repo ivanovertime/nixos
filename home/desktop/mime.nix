@@ -26,18 +26,18 @@
       "image/tiff" = [ "org.gnome.Loupe.desktop" ];
       "image/webp" = [ "org.gnome.Loupe.desktop" ];
 
-      "audio/aac" = [ "org.gnome.Decibels.desktop" ];
-      "audio/flac" = [ "org.gnome.Decibels.desktop" ];
-      "audio/mp4" = [ "org.gnome.Decibels.desktop" ];
-      "audio/mpeg" = [ "org.gnome.Decibels.desktop" ];
-      "audio/ogg" = [ "org.gnome.Decibels.desktop" ];
-      "audio/opus" = [ "org.gnome.Decibels.desktop" ];
-      "audio/wav" = [ "org.gnome.Decibels.desktop" ];
-      "audio/webm" = [ "org.gnome.Decibels.desktop" ];
-      "audio/x-flac" = [ "org.gnome.Decibels.desktop" ];
-      "audio/x-m4a" = [ "org.gnome.Decibels.desktop" ];
-      "audio/x-wav" = [ "org.gnome.Decibels.desktop" ];
-      "audio/x-ms-wma" = [ "org.gnome.Decibels.desktop" ];
+      "audio/aac" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/flac" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/mp4" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/mpeg" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/ogg" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/opus" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/wav" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/webm" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/x-flac" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/x-m4a" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/x-wav" = [ "org.gnome.Lollypop.desktop" ];
+      "audio/x-ms-wma" = [ "org.gnome.Lollypop.desktop" ];
 
       "video/mp4" = [ "io.github.celluloid_player.Celluloid.desktop" ];
       "application/mp4" = [ "io.github.celluloid_player.Celluloid.desktop" ];

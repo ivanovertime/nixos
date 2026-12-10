@@ -27,6 +27,7 @@ in
     obs-studio
     gnome-disk-utility
     gnome-extension-manager
+    lollypop
     spotify-wayland
   ];
 
