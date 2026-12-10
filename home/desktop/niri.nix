@@ -260,7 +260,7 @@ in
         style = "beam";
         blink = "no";
       };
-      colors = {
+      "colors-dark" = {
         background = "1b1b1b";
         foreground = "e7e7e7";
         selection-background = "434343";
