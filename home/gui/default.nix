@@ -26,6 +26,7 @@ in
     unstable.inkscape
     obs-studio
     gnome-disk-utility
+    gnome-extension-manager
     spotify-wayland
   ];
 }
