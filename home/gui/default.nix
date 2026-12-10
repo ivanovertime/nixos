@@ -29,4 +29,14 @@ in
     gnome-extension-manager
     spotify-wayland
   ];
+
+  # The Extensions app ships inside the gnome-shell package, so it cannot be
+  # excluded like a normal app; hide its launcher instead. Extension Manager
+  # is the one that browses and installs extensions.
+  xdg.dataFile."applications/org.gnome.Extensions.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Extensions
+    Hidden=true
+  '';
 }
