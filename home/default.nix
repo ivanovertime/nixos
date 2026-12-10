@@ -13,7 +13,6 @@
     ./dev/languages.nix
     ./gui/default.nix
     ./desktop/gtk.nix
-    ./desktop/icons.nix
     ./desktop/mime.nix
     ./desktop/niri.nix
     ./programs/celluloid
