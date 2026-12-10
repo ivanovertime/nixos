@@ -30,6 +30,29 @@ in
     spotify-wayland
   ];
 
+  # The herdr and opencode-desktop packages ship their own icons under the same
+  # names, and the user profile takes precedence over the system profile (and an
+  # exact-size PNG beats a scalable SVG). Give the Tela icons their own names and
+  # point the launchers at them, keeping the original fields for window matching.
+  xdg.desktopEntries = {
+    "ai.opencode.desktop" = {
+      name = "OpenCode";
+      exec = "opencode-desktop %U";
+      icon = "opencode-desktop-tela";
+      categories = [ "Development" ];
+      mimeType = [ "x-scheme-handler/opencode" ];
+      settings.StartupWMClass = "ai.opencode.desktop";
+    };
+    "herdr-app" = {
+      name = "Herdr";
+      comment = "Terminals and coding agents that keep running";
+      exec = "herdr-app";
+      icon = "herdr-app-tela";
+      categories = [ "Development" ];
+      settings.StartupWMClass = "herdr-app";
+    };
+  };
+
   # The Extensions app ships inside the gnome-shell package, so it cannot be
   # excluded like a normal app; hide its launcher instead. Extension Manager
   # is the one that browses and installs extensions.

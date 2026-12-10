@@ -7,8 +7,8 @@ let
   # index.theme is never loaded.
   appIcons = pkgs.runCommand "app-icons" { } ''
     icons=$out/share/icons/hicolor/scalable/apps
-    install -Dm644 ${../home/desktop/opencode-desktop.svg} $icons/opencode-desktop.svg
-    install -Dm644 ${../home/desktop/herdr-app.svg} $icons/herdr-app.svg
+    install -Dm644 ${../home/desktop/opencode-desktop.svg} $icons/opencode-desktop-tela.svg
+    install -Dm644 ${../home/desktop/herdr-app.svg} $icons/herdr-app-tela.svg
     install -Dm644 ${../home/desktop/antigravity.svg} $icons/antigravity.svg
     install -Dm644 ${../home/desktop/antigravity.svg} $icons/antigravity-ide.svg
   '';
