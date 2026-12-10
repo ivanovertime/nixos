@@ -5,10 +5,12 @@
   services.desktopManager.gnome.enable = true;
 
   # One app per role: Celluloid, Loupe and Decibels cover video, images and
-  # local audio, so GNOME's own alternatives are dropped.
+  # local audio, and Chrome is the browser, so GNOME's own alternatives are
+  # dropped.
   environment.gnome.excludePackages = with pkgs; [
     showtime
     gnome-music
+    epiphany
   ];
 
   # Qt apps (qbittorrent, obs) follow the GTK theme — replaces the old
