@@ -42,40 +42,22 @@
 
       hosts = [ "spica" ];
 
-      # COSMIC packages from unstable; stable pins older releases.
-      cosmicNames = builtins.filter (
-        n: builtins.match "^(cosmic|xdg-desktop-portal-cosmic).*" n != null
-      ) (builtins.attrNames pkgs-unstable);
-
       mkSystem =
         host:
         nixpkgs.lib.nixosSystem {
           modules = [
             {
               nixpkgs.overlays = [
-                (
-                  _: prev:
-                  (nixpkgs.lib.genAttrs cosmicNames (n: pkgs-unstable.${n}))
-                  // {
-                    unstable = pkgs-unstable;
+                (_: prev: {
+                  unstable = pkgs-unstable;
 
-                    # stable's COSMIC module still uses the pre-rename name.
-                    cosmic-applibrary = pkgs-unstable.cosmic-app-library;
+                  # no local patch — upstream prunes its dangling symlinks.
+                  tela-circle-green = prev.tela-circle-icon-theme.override {
+                    colorVariants = [ "green" ];
+                  };
 
-                    # no local patch — upstream prunes its dangling symlinks.
-                    tela-circle-green = prev.tela-circle-icon-theme.override {
-                      colorVariants = [ "green" ];
-                    };
-
-                    inherit herdr;
-
-                    # Clipboard applet isn't in nixpkgs; packaged locally to avoid
-                    # pulling the stale nixos-cosmic flake input.
-                    cosmic-ext-applet-clipboard-manager =
-                      prev.callPackage ./packages/cosmic-ext-applet-clipboard-manager.nix
-                        { };
-                  }
-                )
+                  inherit herdr;
+                })
               ];
             }
             home-manager.nixosModules.home-manager

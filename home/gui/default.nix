@@ -26,9 +26,6 @@ in
     gthumb
     unstable.inkscape
     obs-studio
-    cosmic-monitor
-    cosmic-ext-applet-clipboard-manager
-    cosmic-ext-applet-sysinfo
     gnome-disk-utility
     spotify-wayland
   ];
