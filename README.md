@@ -8,9 +8,9 @@ Declarative NixOS 26.05 + Home Manager flake for my daily-driver laptop (`spica`
 
 ## Highlights
 
-- **GNOME on AMD, Wayland-first**: GDM + GNOME Shell, `rclone`-mounted Google Drive, `NIXOS_OZONE_WL` keeping Electron apps native, AMD APU scanout workarounds, PipeWire audio, and custom Tela icon aliases.
+- **GNOME on AMD, Wayland-first**: GDM + GNOME Shell, `NIXOS_OZONE_WL` keeping Electron apps native, AMD APU scanout workarounds, PipeWire audio, and custom Tela icon aliases.
 - **Event-driven power & memory tuning**: `udev` + `systemd` power-profile and backlight switching on AC/battery events, Lenovo EC 80% charge-limit CLI (`battery-charge`) with a scoped sudo rule, `suspend-then-hibernate`, zram + swap, and `earlyoom` to protect the compositor under heavy dev loads.
-- **Reproducible packaging & services**: Custom derivations (`autoPatchelfHook`, `dlopen` `runtimeDependencies`) for local tools, `rclone` Google Drive mount guarded by `ConditionPathExists` (GNOME 50 dropped Drive from Online Accounts), Tailscale SSH, and Docker with local log driver + weekly pruning.
+- **Reproducible packaging & services**: Custom derivations (`autoPatchelfHook`, `dlopen` `runtimeDependencies`) for local tools, Tailscale SSH, and Docker with local log driver + weekly pruning.
 - **Gated upgrades**: `nix update` bumps inputs, runs `nix flake check`, and auto-reverts `flake.lock` on failure; pre-push hooks and GitHub Actions run the same format + full system/home build checks.
 - **Automatic upkeep**: Weekly store GC (`>14d`), store deduplication on write, 500 MB journal cap, and the last 10 boot generations kept.
 
@@ -57,6 +57,6 @@ nix flake check           # evaluate and build system + home-manager closures
 
 Secrets and machine-local state are deliberately excluded and recreated out-of-band on a fresh install:
 
-- **Credentials**: `~/.config/gh/hosts.yml`, `~/.config/rclone/rclone.conf`, `~/.local/share/opencode/auth.json`, `~/.gnupg/`, `~/.ssh/`.
+- **Credentials**: `~/.config/gh/hosts.yml`, `~/.local/share/opencode/auth.json`, `~/.gnupg/`, `~/.ssh/`.
 - **Local state**: browser profiles, `~/.local/share/opencode/opencode.db`, and unmanaged files under `~/.config`.
 - **User password**: set at install time, never stored in the flake.
