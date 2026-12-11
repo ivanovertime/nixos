@@ -1,17 +1,8 @@
-;;; kurotake-theme.el --- Kurotake theme, matched to COSMIC -*- lexical-binding: t; -*-
+;;; kurotake-theme.el --- Kurotake theme for Emacs -*- lexical-binding: t; -*-
 
 ;; Kurotake syntax colors ported from the VS Code theme, with the chrome
-;; (background, surfaces, text, accent) derived from the current COSMIC dark
-;; theme at load time.  Change the accent in COSMIC Settings and reload the
-;; theme (`M-x load-theme RET kurotake RET') to pick it up.
-;;
-;; Sources:
-;;   ~/.config/cosmic/com.system76.CosmicTheme.Dark.Builder/v2/accent
-;;   ~/.config/cosmic/com.system76.CosmicTheme.Dark.Builder/v2/bg_color
-
-(defconst kurotake--cosmic-dir
-  (expand-file-name "cosmic/" (or (getenv "XDG_CONFIG_HOME") "~/.config"))
-  "Directory where COSMIC stores its theme configuration.")
+;; (background, surfaces, text, accent) fixed to the dark palette it was
+;; built against — the desktop is GNOME now, so the values live here.
 
 (defun kurotake--rgb-to-hex (red green blue)
   "Convert RED, GREEN and BLUE floats (0..1) to a \"#rrggbb\" string."
@@ -19,26 +10,6 @@
           (round (* 255 red))
           (round (* 255 green))
           (round (* 255 blue))))
-
-(defun kurotake--cosmic-color (file)
-  "Return the (red: .., green: .., blue: ..) tuple in FILE as hex, or nil."
-  (when (file-readable-p file)
-    (with-temp-buffer
-      (insert-file-contents file)
-      (let ((text (replace-regexp-in-string "[[:space:]]+" " " (buffer-string))))
-        (when (string-match
-               "red: \\([0-9.eE+-]+\\)[^0-9.-]*green: \\([0-9.eE+-]+\\)[^0-9.-]*blue: \\([0-9.eE+-]+\\)"
-               text)
-          (kurotake--rgb-to-hex (string-to-number (match-string 1 text))
-                                (string-to-number (match-string 2 text))
-                                (string-to-number (match-string 3 text))))))))
-
-(defun kurotake--cosmic (name fallback)
-  "Return the COSMIC dark theme color NAME, or FALLBACK."
-  (or (kurotake--cosmic-color
-       (expand-file-name (concat "com.system76.CosmicTheme.Dark.Builder/v2/" name)
-                         kurotake--cosmic-dir))
-      fallback))
 
 (defun kurotake--mix (color-a color-b alpha)
   "Blend COLOR-A over COLOR-B by ALPHA (0..1), returning \"#rrggbb\"."
@@ -52,13 +23,12 @@
                           (+ (* alpha (nth 1 a)) (* (- 1.0 alpha) (nth 1 b)))
                           (+ (* alpha (nth 2 a)) (* (- 1.0 alpha) (nth 2 b))))))
 
-(deftheme kurotake "Kurotake syntax with COSMIC's dark chrome and accent.")
+(deftheme kurotake "Kurotake syntax with a dark chrome and green accent.")
 
 (let* ((class '((class color) (min-colors 89)))
-       ;; COSMIC dark theme: background and accent are read from the live
-       ;; configuration; surfaces and text follow its neutral palette.
-       (accent (kurotake--cosmic "accent" "#7db46c"))
-       (bg (kurotake--cosmic "bg_color" "#1b1b1b"))
+       ;; dark palette carried over from the COSMIC theme it matched
+       (accent "#7db46c")
+       (bg "#1b1b1b")
        (surface "#262626")   ; COSMIC gray_2
        (surface-2 "#2e2e2e") ; COSMIC neutral_3
        (border "#3a3a3a")
