@@ -22,9 +22,8 @@ in
     google-chrome-vaapi
     unstable.antigravity-hub
     unstable.dbeaver-bin
-    qbittorrent
+    transmission_4-gtk
     unstable.inkscape
-    obs-studio
     gnome-disk-utility
     gnome-extension-manager
     spotify-wayland
