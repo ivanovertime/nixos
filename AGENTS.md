@@ -11,9 +11,8 @@ flake; nothing is hand-edited directly on the live system.
   `desktop/` and `hardware/`; services live in `modules/services/` (audio,
   printing, docker, journald)
 - `home/` — home-manager config (shell, editors, dev, gui, desktop, programs)
-- `packages/` — local package derivations not in nixpkgs
 - `flake.nix` — inputs, outputs, overlays (`pkgs.unstable`, `tela-circle-green`,
-  COSMIC packages), formatter, checks.
+  herdr), formatter, checks.
 
 home-manager is bridged in as a NixOS module (`modules/users.nix`), so a single
 rebuild applies both system and user config.
@@ -36,13 +35,9 @@ rebuild applies both system and user config.
 ## Conventions
 
 - Format with `nix fmt` before finishing any change; run `nix flake check` to verify.
-- COSMIC desktop packages come from `nixpkgs-unstable` (stable pins older
-  releases). Packages matching `^(cosmic|xdg-desktop-portal-cosmic)` are
-  auto-discovered in `flake.nix`; add explicit overlay entries there only for
-  packages that do not match that prefix.
 - Config files under `~/.config` that symlink into `/nix/store` are owned by
   home-manager — never edit them in place; change the Nix source and rebuild.
 - Commit style: conventional commits with scopes, e.g. `feat(tools): add jq`,
-  `chore(deps): update nixpkgs`, `fix(flake): override cosmic-applibrary alias`.
+  `chore(deps): update nixpkgs`, `fix(flake): override the tela icon theme`.
   Trunk-based: default branch is `trunk`.
 - Prefer existing module files over new ones unless the concern is distinct.

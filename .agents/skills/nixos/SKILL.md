@@ -15,10 +15,9 @@ system or `/etc` files — change a `.nix` source and rebuild.
   in `desktop/`, `hardware/`; services in `services/` (audio, printing, docker,
   journald)
 - `home/` — home-manager config, imported as a NixOS module via `modules/users.nix`
-- `packages/` — local package derivations not in nixpkgs
 - `hosts/spica/` — host identity/machine config; the only host is `spica`
 - `flake.nix` — inputs, outputs, overlays (`pkgs.unstable`, `tela-circle-green`,
-  COSMIC packages), formatter, checks.
+  herdr), formatter, checks.
 
 A single rebuild applies both system and user (home-manager) config.
 
@@ -39,9 +38,6 @@ A single rebuild applies both system and user (home-manager) config.
 
 ## Conventions
 
-- COSMIC packages come from `nixpkgs-unstable`; packages matching
-  `^(cosmic|xdg-desktop-portal-cosmic)` are auto-discovered in `flake.nix`
-  (`cosmicNames`), and non-matching packages need an explicit overlay entry.
 - New packages/settings: prefer existing module files unless the concern is
   distinct.
 - If adding a home-manager-managed config file under `~/.config`, declare it as
