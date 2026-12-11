@@ -10,7 +10,6 @@ let
     install -Dm644 ${../home/desktop/opencode-desktop.svg} $icons/opencode-desktop-tela.svg
     install -Dm644 ${../home/desktop/herdr-app.svg} $icons/herdr-app-tela.svg
     install -Dm644 ${../home/desktop/antigravity.svg} $icons/antigravity.svg
-    install -Dm644 ${../home/desktop/antigravity.svg} $icons/antigravity-ide.svg
   '';
 in
 {

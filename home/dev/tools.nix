@@ -22,7 +22,7 @@
     # internal panel; needs the udev rule in modules/hardware/amd.nix
     brightnessctl
 
-    # pi image paste (Ctrl+V) on Wayland
+    # clipboard access for scripts and agents on Wayland
     wl-clipboard
 
     unstable.antigravity-cli

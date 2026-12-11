@@ -4,8 +4,7 @@
   imports = [
     ./shell/bash.nix
     ./shell/tools.nix
-    ./editors/antigravity.nix
-    ./editors/helix.nix
+    ./editors/vim.nix
     ./editors/vscodium.nix
     ./editors/emacs.nix
     ./dev/tools.nix
@@ -15,7 +14,6 @@
     ./desktop/gtk.nix
     ./desktop/mime.nix
     ./programs/celluloid
-    ./programs/pi
     ./programs/herdr
     ./programs/lf
     ./programs/opencode
