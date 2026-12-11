@@ -17,7 +17,6 @@
     ./programs/herdr
     ./programs/lf
     ./programs/opencode
-    ./programs/rclone
   ];
 
   home.username = "ivan";
