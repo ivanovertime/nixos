@@ -24,7 +24,6 @@ in
     unstable.dbeaver-bin
     transmission_4-gtk
     unstable.inkscape
-    gnome-disk-utility
     gnome-extension-manager
     spotify-wayland
   ];

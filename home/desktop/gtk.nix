@@ -21,10 +21,9 @@ in
     # Home-manager <26.05 defaults gtk4.theme to gtk.theme; pin it off so the
     # adw-gtk3 CSS is not injected over libadwaita apps.
     gtk4.theme = null;
-    iconTheme = {
-      package = pkgs.tela-circle-green;
-      name = iconThemeName;
-    };
+    # the theme is installed system-wide (modules/packages.nix); only the
+    # name is pinned here
+    iconTheme.name = iconThemeName;
   };
 
   home.pointerCursor = {
