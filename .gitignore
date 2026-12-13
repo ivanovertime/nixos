@@ -4,3 +4,4 @@ result
 docs/HANDOFF.md
 .playwright-mcp/
 .pre-commit-config.yaml
+/.agent-shell/
