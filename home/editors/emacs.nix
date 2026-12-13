@@ -55,6 +55,7 @@ in
         nix-ts-mode
         orderless
         org-modern
+        persp-mode
         rainbow-delimiters
         svelte-mode
         vertico

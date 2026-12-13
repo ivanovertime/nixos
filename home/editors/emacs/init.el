@@ -156,6 +156,7 @@
                           (agenda . 7))
         dashboard-week-agenda t
         dashboard-projects-backend 'project-el
+        dashboard-projects-switch-function #'my/persp-switch-project
         dashboard-set-file-icons t
         dashboard-set-heading-icons t
         dashboard-icon-type 'nerd-icons)
@@ -167,6 +168,58 @@
 
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
+
+;;; Workspaces
+
+(defun my/persp-add-agent-buffer (buf)
+  "Add agent shell buffers to the current workspace."
+  (with-current-buffer buf
+    (derived-mode-p 'agent-shell-mode)))
+
+(defun my/persp-new (name)
+  "Create and switch to a new workspace named NAME."
+  (interactive "sNew workspace: ")
+  (persp-switch name))
+
+(defun my/persp-switch-project (dir)
+  "Switch to DIR's project workspace and open the project."
+  (interactive (list (project-prompt-project-dir)))
+  (let* ((project (project-current nil dir))
+         (root (if project (project-root project) (expand-file-name dir)))
+         (name (if project
+                   (project-name project)
+                 (file-name-nondirectory (directory-file-name root)))))
+    (persp-switch name)
+    (let ((default-directory root))
+      (project-switch-project root))))
+
+(defun my/persp-kill-current ()
+  "Kill the current workspace."
+  (interactive)
+  (persp-kill (safe-persp-name (get-current-persp))))
+
+(use-package persp-mode
+  :custom
+  (persp-save-dir (expand-file-name "persp/" user-emacs-directory))
+  (persp-auto-save-opt 1)
+  (persp-auto-resume-time 0)
+  (persp-lighter nil)
+  (persp-add-buffer-on-after-change-major-mode #'my/persp-add-agent-buffer)
+  :config
+  (persp-mode 1))
+
+(defvar-keymap my/workspace-map
+  "p" #'my/persp-switch-project
+  "s" #'persp-switch
+  "n" #'my/persp-new
+  "r" #'persp-rename
+  "k" #'my/persp-kill-current
+  "a" #'persp-add-buffer
+  "b" #'persp-switch-to-buffer
+  "]" #'persp-next
+  "[" #'persp-prev)
+
+(global-set-key (kbd "C-c w") my/workspace-map)
 
 ;;; Org
 
