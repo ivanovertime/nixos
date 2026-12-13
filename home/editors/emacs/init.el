@@ -69,6 +69,57 @@
   :hook ((prog-mode . my/cape-setup)
          (text-mode . my/cape-setup)))
 
+;;; Projects and languages
+
+(setq treesit-font-lock-level 4
+      treesit-extra-load-path
+      (list (expand-file-name "tree-sitter" user-emacs-directory)))
+
+(use-package nix-ts-mode
+  :mode "\\.nix\\'")
+
+(use-package web-mode
+  :mode "\\.vue\\'")
+
+(use-package svelte-mode
+  :mode "\\.svelte\\'")
+
+(use-package envrc
+  :config
+  (envrc-global-mode 1)
+  (define-key envrc-mode-map (kbd "C-c e") #'envrc-command-map))
+
+(use-package eglot
+  :config
+  (setq eglot-sync-connect nil
+        eglot-autoshutdown t
+        eglot-events-buffer-size 0))
+
+(defun my/eglot-maybe-start ()
+  "Start eglot once envrc has put the devShell on `exec-path'."
+  (when (memq major-mode
+              '(elixir-ts-mode typescript-ts-mode tsx-ts-mode
+                php-ts-mode java-ts-mode nix-ts-mode))
+    (eglot-ensure)))
+
+(add-hook 'envrc-mode-hook #'my/eglot-maybe-start)
+
+(defvar-keymap my/eglot-map
+  "r" #'eglot-rename
+  "a" #'eglot-code-actions
+  "f" #'eglot-format)
+
+(global-set-key (kbd "C-c g") my/eglot-map)
+
+(use-package apheleia
+  :config
+  (apheleia-global-mode 1))
+
+(use-package diff-hl
+  :config
+  (global-diff-hl-mode 1)
+  (diff-hl-flydiff-mode 1))
+
 ;;; Org
 
 (setq org-directory (expand-file-name "~/Source/notes")

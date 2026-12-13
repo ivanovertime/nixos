@@ -8,5 +8,8 @@
         es
       ]
     ))
+
+    # eglot server for nix-ts-mode; other servers come from project devShells.
+    nixd
   ];
 }

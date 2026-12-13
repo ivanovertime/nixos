@@ -35,16 +35,22 @@ in
     package = pkgs.emacs30-pgtk;
     extraPackages =
       epkgs: with epkgs; [
+        apheleia
         cape
         consult
         corfu
         denote
         denote-journal
+        diff-hl
+        envrc
         magit
         marginalia
         markdown-mode
+        nix-ts-mode
         orderless
+        svelte-mode
         vertico
+        web-mode
       ];
   };
 
