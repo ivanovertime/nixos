@@ -120,6 +120,19 @@
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
+;;; Agents
+
+(use-package agent-shell
+  :config
+  (defvar-keymap my/agent-map
+    "o" #'agent-shell-opencode-start-agent
+    "r" #'agent-shell-send-region
+    "w" #'agent-shell-new-worktree-shell
+    "s" #'agent-shell-resume-session
+    "p" #'agent-shell-prompt-compose)
+
+  (global-set-key (kbd "C-c A") my/agent-map))
+
 ;;; Org
 
 (setq org-directory (expand-file-name "~/Source/notes")

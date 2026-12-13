@@ -35,6 +35,7 @@ in
     package = pkgs.emacs30-pgtk;
     extraPackages =
       epkgs: with epkgs; [
+        agent-shell
         apheleia
         cape
         consult
