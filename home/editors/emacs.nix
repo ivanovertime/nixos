@@ -41,16 +41,21 @@ in
         consult
         consult-denote
         corfu
+        dashboard
         denote
         denote-journal
         diff-hl
+        doom-modeline
         envrc
+        hl-todo
         magit
         marginalia
         markdown-mode
+        nerd-icons
         nix-ts-mode
         orderless
         org-modern
+        rainbow-delimiters
         svelte-mode
         vertico
         web-mode
@@ -60,6 +65,7 @@ in
   # init.el lives in this repo; link it like the vscodium theme.
   xdg.configFile."emacs/init.el".source = ./emacs/init.el;
   xdg.configFile."emacs/early-init.el".source = ./emacs/early-init.el;
+  xdg.configFile."emacs/banner.txt".source = ./emacs/banner.txt;
   xdg.configFile."emacs/themes".source = ./emacs/themes;
   xdg.configFile."emacs/tree-sitter".source = treesitGrammars;
 }

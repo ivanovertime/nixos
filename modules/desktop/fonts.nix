@@ -4,6 +4,7 @@
   fonts = {
     packages = with pkgs; [
       nerd-fonts.jetbrains-mono
+      nerd-fonts.symbols-only
       atkinson-hyperlegible-next
       noto-fonts-color-emoji
     ];

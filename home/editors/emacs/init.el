@@ -133,6 +133,41 @@
 
   (global-set-key (kbd "C-c A") my/agent-map))
 
+;;; Doom-style ui
+
+(use-package doom-modeline
+  :hook (after-init . doom-modeline-mode)
+  :custom
+  (doom-modeline-height 28)
+  (doom-modeline-workspace-name t)
+  (doom-modeline-persp-name t)
+  :config
+  (set-face-attribute 'doom-modeline-bar nil :background "#7db46c")
+  (set-face-attribute 'doom-modeline-bar-inactive nil :background "#3a3a3a"))
+
+(use-package dashboard
+  :config
+  (setq dashboard-startup-banner (expand-file-name "banner.txt" user-emacs-directory)
+        dashboard-center-content t
+        dashboard-vertically-center-content t
+        dashboard-items '((recents . 7)
+                          (bookmarks . 5)
+                          (projects . 5)
+                          (agenda . 7))
+        dashboard-week-agenda t
+        dashboard-projects-backend 'project-el
+        dashboard-set-file-icons t
+        dashboard-set-heading-icons t
+        dashboard-icon-type 'nerd-icons)
+  (dashboard-setup-startup-hook))
+
+(use-package hl-todo
+  :config
+  (global-hl-todo-mode 1))
+
+(use-package rainbow-delimiters
+  :hook (prog-mode . rainbow-delimiters-mode))
+
 ;;; Org
 
 (use-package org
