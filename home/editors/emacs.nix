@@ -47,6 +47,7 @@ in
 
   # init.el lives in this repo; link it like the vscodium theme.
   xdg.configFile."emacs/init.el".source = ./emacs/init.el;
+  xdg.configFile."emacs/early-init.el".source = ./emacs/early-init.el;
   xdg.configFile."emacs/themes".source = ./emacs/themes;
   xdg.configFile."emacs/tree-sitter".source = treesitGrammars;
 }

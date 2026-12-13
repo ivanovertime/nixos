@@ -6,10 +6,9 @@
 (when (file-exists-p custom-file)
   (load custom-file :no-error))
 
-(setq inhibit-startup-screen t
-      ring-bell-function 'ignore
-      use-short-answers t
-      sentence-end-double-space nil)
+(setq use-short-answers t
+      sentence-end-double-space nil
+      ring-bell-function 'ignore)
 
 (menu-bar-mode -1)
 (tool-bar-mode -1)
@@ -17,6 +16,13 @@
 (global-auto-revert-mode 1)
 (recentf-mode 1)
 (savehist-mode 1)
+(show-paren-mode 1)
+(setq show-paren-style 'mixed)
+(which-key-mode 1)
+
+(set-face-attribute 'default nil :family "JetBrainsMonoNL Nerd Font Mono" :height 110)
+(set-face-attribute 'variable-pitch nil
+                    :family "Atkinson Hyperlegible Next" :height 110)
 
 (add-to-list 'custom-theme-load-path (expand-file-name "themes" user-emacs-directory))
 (load-theme 'kurotake t)
