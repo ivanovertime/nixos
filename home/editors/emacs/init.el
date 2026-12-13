@@ -170,11 +170,40 @@
 
 ;;; Org
 
+(require 'project)
+
+(defun my/org-project-todo-file ()
+  "Visit a project's TODO.org and move point to its Tasks subtree."
+  (let* ((dir (project-prompt-project-dir))
+         (project (project-current nil dir))
+         (root (if project (project-root project) (expand-file-name dir)))
+         (file (expand-file-name "TODO.org" root)))
+    (unless (file-exists-p file)
+      (with-temp-file file
+        (insert (format "#+title: TODO\n#+category: %s\n\n* Tasks\n"
+                        (file-name-nondirectory (directory-file-name root))))))
+    (find-file file)
+    (goto-char (point-min))
+    (if (re-search-forward "^\\*+ Tasks[ \t]*$" nil t)
+        (progn
+          (org-end-of-subtree)
+          (unless (bolp) (newline)))
+      (goto-char (point-max))
+      (insert "\n* Tasks\n"))))
+
+(defun my/sync-org-agenda-files ()
+  "Include inbox.org and each repo's TODO.org in the agenda."
+  (interactive)
+  (setq org-agenda-files
+        (delete-dups
+         (append (list (expand-file-name "inbox.org" org-directory))
+                 (file-expand-wildcards
+                  (expand-file-name "~/Source/*/TODO.org"))))))
+
 (use-package org
   :init
   (setq org-directory (expand-file-name "~/Source/notes")
         org-default-notes-file (expand-file-name "inbox.org" org-directory)
-        org-agenda-files (list (expand-file-name "inbox.org" org-directory))
         org-startup-folded 'content
         org-log-done 'time
         org-return-follows-link t
@@ -186,6 +215,10 @@
          ("C-c c" . org-capture)
          ("C-c l" . org-store-link))
   :config
+  (my/sync-org-agenda-files)
+  (advice-add 'org-agenda :before #'my/sync-org-agenda-files)
+  (add-hook 'dashboard-before-initialize-hook #'my/sync-org-agenda-files)
+  (add-to-list 'org-agenda-custom-commands '("p" "Project tasks" alltodo ""))
   (setq org-capture-templates
         `(("t" "Todo" entry
            (file+headline ,(expand-file-name "inbox.org" org-directory) "Tasks")
@@ -193,6 +226,9 @@
           ("n" "Note" entry
            (file+headline ,(expand-file-name "inbox.org" org-directory) "Notes")
            "* %?\n%U\n")
+          ("p" "Project task" entry
+           (function my/org-project-todo-file)
+           "* TODO %?\n%U\n")
           ("d" "Denote note" plain
            (file denote-last-path)
            #'denote-org-capture
