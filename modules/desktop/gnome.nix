@@ -4,9 +4,9 @@
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
-  # One app per role: Celluloid, Loupe and Spotify cover video, images and
-  # music, and Chrome is the browser, so GNOME's own alternatives are dropped;
-  # tour, help and docs offer a single-user desktop nothing.
+  # One app per role: Celluloid and Loupe cover video and images, Chrome is
+  # the browser, and audio falls back to those, so GNOME's own alternatives are
+  # dropped; tour, help and docs offer a single-user desktop nothing.
   environment.gnome.excludePackages = with pkgs; [
     showtime
     gnome-music
