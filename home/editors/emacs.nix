@@ -35,12 +35,15 @@ in
     package = pkgs.emacs30-pgtk;
     extraPackages =
       epkgs: with epkgs; [
+        cape
         consult
+        corfu
         denote
         denote-journal
         magit
         marginalia
         markdown-mode
+        orderless
         vertico
       ];
   };

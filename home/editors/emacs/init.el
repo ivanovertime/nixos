@@ -29,17 +29,45 @@
 
 ;;; Completion
 
-(require 'vertico)
-(vertico-mode 1)
+(use-package vertico
+  :config
+  (vertico-mode 1))
 
-(require 'marginalia)
-(marginalia-mode 1)
+(use-package marginalia
+  :config
+  (marginalia-mode 1))
 
-(require 'consult)
-(global-set-key (kbd "C-x b") #'consult-buffer)
-(global-set-key (kbd "C-x C-r") #'consult-recent-file)
-(global-set-key (kbd "M-s r") #'consult-ripgrep)
-(global-set-key (kbd "M-s f") #'consult-find)
+(use-package consult
+  :bind (("C-x b" . consult-buffer)
+         ("C-x C-r" . consult-recent-file)
+         ("M-s r" . consult-ripgrep)
+         ("M-s f" . consult-find)))
+
+(use-package orderless
+  :config
+  (setq completion-styles '(orderless basic)
+        completion-category-defaults nil
+        completion-category-overrides '((file (styles partial-completion)))))
+
+(use-package corfu
+  :custom
+  (corfu-auto t)
+  (corfu-auto-delay 0.15)
+  (corfu-auto-prefix 2)
+  (corfu-cycle t)
+  :config
+  (global-corfu-mode 1)
+  (require 'corfu-popupinfo)
+  (corfu-popupinfo-mode 1))
+
+(defun my/cape-setup ()
+  "Add cape's dabbrev completion to this buffer."
+  (require 'cape)
+  (add-to-list 'completion-at-point-functions #'cape-dabbrev))
+
+(use-package cape
+  :hook ((prog-mode . my/cape-setup)
+         (text-mode . my/cape-setup)))
 
 ;;; Org
 
