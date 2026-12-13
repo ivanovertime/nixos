@@ -1,14 +1,11 @@
 { pkgs, ... }:
 
-let
-  # current-generation Chrome feature names; verify at chrome://gpu
-  google-chrome-vaapi = pkgs.unstable.google-chrome.override {
-    commandLineArgs = "--enable-features=VaapiVideoDecoder,AcceleratedVideoDecodeLinuxGL";
-  };
-in
 {
   home.packages = with pkgs; [
-    google-chrome-vaapi
+    # va-api hw decode is default-on in current Chrome (verified on 158 via
+    # chrome://gpu: h264/vp9/hevc entrypoints identical with and without
+    # feature flags) — no command-line override needed
+    unstable.google-chrome
     unstable.antigravity-hub
     unstable.dbeaver-bin
     transmission_4-gtk
