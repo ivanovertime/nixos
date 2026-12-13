@@ -1,5 +1,34 @@
 { pkgs, ... }:
 
+let
+  # Emacs looks for libtree-sitter-<lang>.so in ~/.config/emacs/tree-sitter.
+  # nixpkgs grammars ship the shared object as $out/parser, so the link farm
+  # renames every parser to the name Emacs expects.
+  treesitLanguages = [
+    "bash"
+    "css"
+    "dockerfile"
+    "elixir"
+    "heex"
+    "html"
+    "java"
+    "javascript"
+    "json"
+    "nix"
+    "php"
+    "toml"
+    "tsx"
+    "typescript"
+    "yaml"
+  ];
+
+  treesitGrammars = pkgs.linkFarm "emacs-treesit-grammars" (
+    map (lang: {
+      name = "libtree-sitter-${lang}.so";
+      path = "${pkgs.tree-sitter-grammars."tree-sitter-${lang}"}/parser";
+    }) treesitLanguages
+  );
+in
 {
   programs.emacs = {
     enable = true;
@@ -19,4 +48,5 @@
   # init.el lives in this repo; link it like the vscodium theme.
   xdg.configFile."emacs/init.el".source = ./emacs/init.el;
   xdg.configFile."emacs/themes".source = ./emacs/themes;
+  xdg.configFile."emacs/tree-sitter".source = treesitGrammars;
 }
