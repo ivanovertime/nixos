@@ -93,7 +93,8 @@
   :config
   (setq eglot-sync-connect nil
         eglot-autoshutdown t
-        eglot-events-buffer-size 0))
+        eglot-events-buffer-size 0)
+  (add-to-list 'eglot-server-programs '(nix-ts-mode "nixd")))
 
 (defun my/eglot-maybe-start ()
   "Start eglot once envrc has put the devShell on `exec-path'."
@@ -117,6 +118,7 @@
 
 (use-package diff-hl
   :config
+  (require 'diff-hl-flydiff)
   (global-diff-hl-mode 1)
   (diff-hl-flydiff-mode 1))
 
@@ -267,7 +269,9 @@
   :bind (("C-c a" . org-agenda)
          ("C-c c" . org-capture)
          ("C-c l" . org-store-link))
+  :demand t
   :config
+  (require 'org-agenda)
   (my/sync-org-agenda-files)
   (advice-add 'org-agenda :before #'my/sync-org-agenda-files)
   (add-hook 'dashboard-before-initialize-hook #'my/sync-org-agenda-files)
@@ -303,6 +307,7 @@
   :bind (("C-c n n" . denote-open-or-create)
          ("C-c n l" . denote-link)
          ("C-c n b" . denote-backlinks))
+  :demand t
   :config
   (denote-rename-buffer-mode 1))
 
