@@ -17,6 +17,11 @@
     gnome-user-docs
   ];
 
+  # Sushi gives Nautilus its space-bar previews (video, image, pdf). It is not
+  # part of the default app set, so — unlike the ones above — it has to be
+  # added rather than excluded.
+  environment.systemPackages = [ pkgs.sushi ];
+
   # Single-user desktop: no first-run setup, remote desktop, DLNA or WebDAV.
   services.gnome.gnome-initial-setup.enable = false;
   services.gnome.gnome-remote-desktop.enable = false;
