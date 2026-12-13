@@ -135,39 +135,60 @@
 
 ;;; Org
 
-(setq org-directory (expand-file-name "~/Source/notes")
-      org-default-notes-file (expand-file-name "inbox.org" org-directory)
-      org-agenda-files (list (expand-file-name "inbox.org" org-directory))
-      org-startup-folded 'content
-      org-log-done 'time
-      org-todo-keywords
-      '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELED(c@)")))
+(use-package org
+  :init
+  (setq org-directory (expand-file-name "~/Source/notes")
+        org-default-notes-file (expand-file-name "inbox.org" org-directory)
+        org-agenda-files (list (expand-file-name "inbox.org" org-directory))
+        org-startup-folded 'content
+        org-log-done 'time
+        org-return-follows-link t
+        org-hide-emphasis-markers t
+        org-ellipsis "…"
+        org-todo-keywords
+        '((sequence "TODO(t)" "NEXT(n)" "WAIT(w@/!)" "|" "DONE(d!)" "CANCELED(c@)")))
+  :bind (("C-c a" . org-agenda)
+         ("C-c c" . org-capture)
+         ("C-c l" . org-store-link))
+  :config
+  (setq org-capture-templates
+        `(("t" "Todo" entry
+           (file+headline ,(expand-file-name "inbox.org" org-directory) "Tasks")
+           "* TODO %?\n%U\n")
+          ("n" "Note" entry
+           (file+headline ,(expand-file-name "inbox.org" org-directory) "Notes")
+           "* %?\n%U\n")
+          ("d" "Denote note" plain
+           (file denote-last-path)
+           #'denote-org-capture
+           :no-save t
+           :immediate-finish nil
+           :kill-buffer t
+           :jump-to-captured t))))
 
-(setq org-capture-templates
-      `(("t" "Todo" entry
-         (file+headline ,(expand-file-name "inbox.org" org-directory) "Tasks")
-         "* TODO %?\n%U\n")
-        ("n" "Note" entry
-         (file+headline ,(expand-file-name "inbox.org" org-directory) "Notes")
-         "* %?\n%U\n")
-        ("j" "Journal" entry
-         (file+olp+datetree ,(expand-file-name "journal.org" org-directory))
-         "* %?\n")))
-
-(global-set-key (kbd "C-c c") #'org-capture)
-(global-set-key (kbd "C-c a") #'org-agenda)
-(global-set-key (kbd "C-c l") #'org-store-link)
+(use-package org-modern
+  :after org
+  :config
+  (global-org-modern-mode 1))
 
 ;;; Denote
 
-(require 'denote)
-(require 'denote-journal)
-(setq denote-directory (expand-file-name "notes/" org-directory))
+(use-package denote
+  :init
+  (setq denote-directory (expand-file-name "notes/" org-directory))
+  :bind (("C-c n n" . denote-open-or-create)
+         ("C-c n l" . denote-link)
+         ("C-c n b" . denote-backlinks))
+  :config
+  (denote-rename-buffer-mode 1))
 
-(global-set-key (kbd "C-c n n") #'denote-open-or-create)
-(global-set-key (kbd "C-c n j") #'denote-journal-new-or-existing-entry)
-(global-set-key (kbd "C-c n l") #'denote-link)
-(global-set-key (kbd "C-c n b") #'denote-backlinks)
+(use-package denote-journal
+  :after denote
+  :bind ("C-c n j" . denote-journal-new-or-existing-entry))
+
+(use-package consult-denote
+  :bind (("C-c n f" . consult-denote-find)
+         ("C-c n g" . consult-denote-grep)))
 
 ;;; Git
 

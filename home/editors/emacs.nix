@@ -39,6 +39,7 @@ in
         apheleia
         cape
         consult
+        consult-denote
         corfu
         denote
         denote-journal
@@ -49,6 +50,7 @@ in
         markdown-mode
         nix-ts-mode
         orderless
+        org-modern
         svelte-mode
         vertico
         web-mode
