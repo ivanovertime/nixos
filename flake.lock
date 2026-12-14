@@ -97,6 +97,19 @@
         "type": "github"
       }
     },
+    "kurotake-theme": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797248342,
+        "narHash": "sha256-KzGluqomsjzAkIND0JMNXfYIVVNMmJ78sPNCFGe+X9k=",
+        "path": "/home/ivan/Source/kurotake-theme",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/ivan/Source/kurotake-theme",
+        "type": "path"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796497007,
@@ -134,6 +147,7 @@
         "git-hooks": "git-hooks",
         "herdr-nix": "herdr-nix",
         "home-manager": "home-manager",
+        "kurotake-theme": "kurotake-theme",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable"
       }

@@ -63,10 +63,12 @@ in
       ];
   };
 
-  # init.el lives in this repo; link it like the vscodium theme.
+  # init.el lives in this repo; link it like the vscodium theme. The kurotake
+  # theme itself is generated in its own repo and consumed from the flake input.
   xdg.configFile."emacs/init.el".source = ./emacs/init.el;
   xdg.configFile."emacs/early-init.el".source = ./emacs/early-init.el;
   xdg.configFile."emacs/banner.txt".source = ./emacs/banner.txt;
-  xdg.configFile."emacs/themes".source = ./emacs/themes;
+  xdg.configFile."emacs/themes/kurotake-theme.el".source =
+    "${pkgs.kurotake-theme}/ports/emacs/kurotake-theme.el";
   xdg.configFile."emacs/tree-sitter".source = treesitGrammars;
 }

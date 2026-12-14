@@ -19,6 +19,11 @@
       url = "github:herdrdev/herdr-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    kurotake-theme = {
+      url = "path:/home/ivan/Source/kurotake-theme";
+      flake = false;
+    };
   };
 
   outputs =
@@ -29,6 +34,7 @@
       home-manager,
       git-hooks,
       herdr-nix,
+      kurotake-theme,
       ...
     }:
     let
@@ -57,6 +63,7 @@
                   };
 
                   inherit herdr;
+                  inherit kurotake-theme;
                 })
               ];
             }

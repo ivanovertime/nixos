@@ -142,10 +142,7 @@
   :custom
   (doom-modeline-height 28)
   (doom-modeline-workspace-name t)
-  (doom-modeline-persp-name t)
-  :config
-  (set-face-attribute 'doom-modeline-bar nil :background "#7db46c")
-  (set-face-attribute 'doom-modeline-bar-inactive nil :background "#3a3a3a"))
+  (doom-modeline-persp-name t))
 
 (use-package dashboard
   :config
