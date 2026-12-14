@@ -100,14 +100,17 @@
     "kurotake-theme": {
       "flake": false,
       "locked": {
-        "lastModified": 1797248342,
-        "narHash": "sha256-KzGluqomsjzAkIND0JMNXfYIVVNMmJ78sPNCFGe+X9k=",
-        "path": "/home/ivan/Source/kurotake-theme",
-        "type": "path"
+        "lastModified": 1797250490,
+        "narHash": "sha256-0jYmtOUAQyEJ5MREHdBXgvM5GBJioX/4i53BE01Ksu4=",
+        "owner": "ivanovertime",
+        "repo": "kurotake-theme",
+        "rev": "80bb47923bea850a7312b4f91a5c15d390a32b1b",
+        "type": "github"
       },
       "original": {
-        "path": "/home/ivan/Source/kurotake-theme",
-        "type": "path"
+        "owner": "ivanovertime",
+        "repo": "kurotake-theme",
+        "type": "github"
       }
     },
     "nixpkgs": {

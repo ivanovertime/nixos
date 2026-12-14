@@ -21,7 +21,7 @@
     };
 
     kurotake-theme = {
-      url = "path:/home/ivan/Source/kurotake-theme";
+      url = "github:ivanovertime/kurotake-theme";
       flake = false;
     };
   };
