@@ -24,6 +24,14 @@
       url = "github:ivanovertime/kurotake-theme";
       flake = false;
     };
+
+    # Hex's Cargo.lock needs rustc >= 1.97 (oxc crates), which stable 26.05
+    # lacks — build it against unstable, the toolchain upstream CI uses.
+    hex = {
+      url = "github:anomalyco/hex";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -34,6 +42,7 @@
       home-manager,
       git-hooks,
       herdr-nix,
+      hex,
       kurotake-theme,
       ...
     }:
@@ -51,6 +60,7 @@
       mkSystem =
         host:
         nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit hex; };
           modules = [
             {
               nixpkgs.overlays = [

@@ -1,4 +1,4 @@
-{ ... }:
+{ hex, ... }:
 
 {
   users.users.ivan = {
@@ -24,6 +24,7 @@
     useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
+    extraSpecialArgs.hex = hex;
     users.ivan = import ../home;
   };
 }

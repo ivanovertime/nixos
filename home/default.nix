@@ -15,6 +15,7 @@
     ./desktop/mime.nix
     ./programs/celluloid
     ./programs/herdr
+    ./programs/hex
     ./programs/lf
     ./programs/opencode
   ];
