@@ -13,10 +13,10 @@
     gnome-extension-manager
   ];
 
-  # The herdr and opencode-desktop packages ship their own icons under the same
-  # names, and the user profile takes precedence over the system profile (and an
-  # exact-size PNG beats a scalable SVG). Give the Tela icons their own names and
-  # point the launchers at them, keeping the original fields for window matching.
+  # The herdr, opencode-desktop, and hex packages ship their own icons, and the
+  # user profile takes precedence over the system profile (and an exact-size
+  # PNG beats a scalable SVG). Give the Tela icons their own names and point
+  # the launchers at them, keeping the original fields for window matching.
   xdg.desktopEntries = {
     "ai.opencode.desktop" = {
       name = "OpenCode";
@@ -33,6 +33,17 @@
       icon = "herdr-app-tela";
       categories = [ "Development" ];
       settings.StartupWMClass = "herdr-app";
+    };
+    "anomaly.hex" = {
+      name = "Hex";
+      comment = "Local voice dictation";
+      exec = "hex";
+      icon = "hex-tela";
+      categories = [
+        "Utility"
+        "Accessibility"
+      ];
+      settings.StartupWMClass = "anomaly.hex";
     };
   };
 

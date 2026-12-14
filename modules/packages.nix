@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 let
-  # Circular OpenCode, Herdr and Antigravity marks; no themed equivalent exists.
+  # Circular OpenCode, Herdr, Antigravity and Hex marks; no themed equivalent
+  # exists.
   # They have to live in the hicolor theme: that is what XDG consumers fall
   # back to, and an icon theme installed under ~/.local/share without an
   # index.theme is never loaded.
@@ -10,6 +11,7 @@ let
     install -Dm644 ${../home/desktop/opencode-desktop.svg} $icons/opencode-desktop-tela.svg
     install -Dm644 ${../home/desktop/herdr-app.svg} $icons/herdr-app-tela.svg
     install -Dm644 ${../home/desktop/antigravity.svg} $icons/antigravity.svg
+    install -Dm644 ${../home/desktop/hex.svg} $icons/hex-tela.svg
   '';
 in
 {
