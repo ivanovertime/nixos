@@ -11,6 +11,7 @@
     ./dev/nix.nix
     ./dev/languages.nix
     ./gui/default.nix
+    ./desktop/gnome.nix
     ./desktop/gtk.nix
     ./desktop/mime.nix
     ./programs/celluloid
