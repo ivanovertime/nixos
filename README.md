@@ -4,7 +4,7 @@
   <a href="https://github.com/ivanovertime/nixos/actions/workflows/ci.yml"><img src="https://github.com/ivanovertime/nixos/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 </p>
 
-Declarative NixOS 26.05 + Home Manager flake for my daily-driver laptop (`spica`) — GNOME desktop on Wayland, AMD hardware. Everything from kernel parameters and power management to editors, services, and custom binary packages is versioned in Git and gated by CI.
+Declarative NixOS 26.05 + Home Manager flake for my daily-driver laptop (`spica`) — GNOME desktop on Wayland, AMD hardware. Everything from kernel parameters and power management to editors, services, overlays, and upstream flake inputs is versioned in Git and gated by CI.
 
 ## Highlights
 
@@ -22,7 +22,8 @@ Declarative NixOS 26.05 + Home Manager flake for my daily-driver laptop (`spica`
 | `hosts/spica/` | Host identity, locale, swap/hibernation device, builder sizing, and `hardware.nix` |
 | `modules/` | System NixOS modules (`boot`, `power`, `networking`, `nix`, `users`, `desktop/`, `hardware/`, `services/`) |
 | `home/` | Home Manager modules (`shell/`, `editors/`, `dev/`, `gui/`, `desktop/`, `programs/`) |
-| `.github/workflows/` | CI running `nix fmt -- --check` and `nix flake check` on push and PR |
+| `docs/` | Reference notes for OpenCode integrations and secrets policy |
+| `.github/workflows/` | CI running `nix flake check` (`nixfmt`, `statix`, `deadnix`, and full system/home builds) on push and PR |
 
 Conventions for editing modules and adding packages/hosts live in [AGENTS.md](AGENTS.md).
 
