@@ -60,7 +60,6 @@ in
     '';
     shellAliases = {
       oc = "opencode";
-      cc = "claude";
     };
   };
 }

@@ -26,8 +26,5 @@
     wl-clipboard
 
     unstable.antigravity-cli
-
-    # unfree (unstable input has allowUnfree)
-    unstable.claude-code
   ];
 }
