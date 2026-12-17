@@ -10,8 +10,6 @@
       "docker"
       "video"
     ];
-    # herdr-server (and herdr-core) run as user units; keep them past logout
-    linger = true;
   };
 
   programs.direnv = {

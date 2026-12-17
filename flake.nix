@@ -15,11 +15,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    herdr-nix = {
-      url = "github:herdrdev/herdr-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     kurotake-theme = {
       url = "github:ivanovertime/kurotake-theme";
       flake = false;
@@ -41,7 +36,6 @@
       nixpkgs-unstable,
       home-manager,
       git-hooks,
-      herdr-nix,
       hex,
       kurotake-theme,
       ...
@@ -53,7 +47,6 @@
         inherit system;
         config.allowUnfree = true;
       };
-      herdr = herdr-nix.packages.${system}.default;
 
       hosts = [ "spica" ];
 
@@ -72,7 +65,6 @@
                     colorVariants = [ "green" ];
                   };
 
-                  inherit herdr;
                   inherit kurotake-theme;
                 })
               ];

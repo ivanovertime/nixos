@@ -17,7 +17,7 @@ system or `/etc` files — change a `.nix` source and rebuild.
 - `home/` — home-manager config, imported as a NixOS module via `modules/users.nix`
 - `hosts/spica/` — host identity/machine config; the only host is `spica`
 - `flake.nix` — inputs, outputs, overlays (`pkgs.unstable`, `tela-circle-green`,
-  herdr), formatter, checks.
+  `kurotake-theme`), formatter, checks.
 
 A single rebuild applies both system and user (home-manager) config.
 

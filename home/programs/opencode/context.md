@@ -25,7 +25,6 @@ Verified present:
 | `npx` | yes |
 | `rg` `fd` `jq` | 15.2.0 / 10.5.0 / 1.8.2 |
 | `git` `gh` `docker` `nix` | yes |
-| `herdr` | yes (pane/agent orchestration) |
 
 **Not installed — do not call these directly.** They appear in past sessions
 and each attempt wasted a turn:
@@ -43,8 +42,7 @@ Substitutes:
 
 ## Working directory
 
-OpenCode starts in the directory it was launched from, which is the repository
-root in herdr panes. **Do not prefix commands with `cd`.**
+OpenCode starts in the directory it was launched from. **Do not prefix commands with `cd`.**
 
 ```bash
 npm run typecheck 2>&1 | tail -3

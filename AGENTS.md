@@ -12,7 +12,7 @@ flake; nothing is hand-edited directly on the live system.
   printing, docker, journald)
 - `home/` — home-manager config (shell, editors, dev, gui, desktop, programs)
 - `flake.nix` — inputs, outputs, overlays (`pkgs.unstable`, `tela-circle-green`,
-  herdr), formatter, checks.
+  `kurotake-theme`), formatter, checks.
 
 home-manager is bridged in as a NixOS module (`modules/users.nix`), so a single
 rebuild applies both system and user config.

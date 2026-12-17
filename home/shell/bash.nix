@@ -1,20 +1,15 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 let
   flakeDir = "${config.home.homeDirectory}/Source/nixos";
-  herdrCompletions = pkgs.runCommand "herdr-bash-completions" { } ''
-    ${pkgs.herdr}/bin/herdr completion bash > $out
-  '';
 in
 {
   programs.bash = {
     enable = true;
     enableCompletion = true;
-    # also for herdr's non-login panes
     initExtra = ''
       export EDITOR="hx"
       export VISUAL="hx"
-      source ${herdrCompletions}
 
       lf() {
         local tmp dir
@@ -64,7 +59,6 @@ in
       }
     '';
     shellAliases = {
-      hd = "herdr";
       oc = "opencode";
       cc = "claude";
     };
